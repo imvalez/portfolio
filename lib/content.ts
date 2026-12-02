@@ -9,6 +9,8 @@ export type Project = {
   context: string;
   contribution: string;
   approach: string[];
+  /** "How it works" schema: ordered steps (short label + one sentence), drawn as a flow */
+  howItWorks?: { steps: { label: string; text: string }[]; note?: string };
   currentState: string;
   nextSteps: string[];
   stack: string[];
@@ -41,7 +43,7 @@ export const projects: Project[] = [
     title: "PDM System",
     category: "Gestionale del personale",
     summary:
-      "Il frontend in React di un gestionale del personale, riscritto durante il tirocinio: due aree, amministratore e dipendente, con anagrafiche, ferie e permessi, trasferte, timbrature, report e calendario.",
+      "Il frontend in React di un gestionale del personale, rifatto durante il tirocinio. Due aree, amministratore e dipendente: anagrafiche, ferie e permessi, trasferte, timbrature, report mensili e calendario.",
     features: [
       "Due aree separate: il dipendente ha un menu più corto e non può aprire le pagine dell’amministratore.",
       "Anagrafica del personale: elenco con ricerca e filtri per ruolo e team, ferie e permessi residui, scheda del dipendente e inserimento di un nuovo dipendente.",
@@ -53,20 +55,28 @@ export const projects: Project[] = [
       "Configurazioni aziendali: festività e chiusure, team con responsabile, tipologie di permesso e ruoli.",
     ],
     context:
-      "Riscrittura in React di un gestionale WordPress per anagrafiche, presenze e richieste del personale. A Bagheria, durante il tirocinio, ho lavorato sulle aree amministratore e dipendente.",
+      "Da luglio 2025 a gennaio 2026 sono stato tirocinante in PDM System. Anagrafiche, presenze e richieste del personale giravano su WordPress. Il mio compito era riscrivere in React l’area amministratore e l’area dipendente.",
     contribution:
-      "Spesso lavoravo da solo e le regole aziendali erano tante: le ho ricostruite chiedendo conferma su requisiti e usabilità, poi sono andato avanti senza aspettare il backend. L’idea è stata mia: simulare dati realistici con chiamate API reali, così le schermate si comportano come il prodotto finito. L’ho realizzato con l’AI; poi ho provato l’app e fatto audit su cosa andava costruito e chi vede cosa, fino a trovare e correggere errori e duplicazioni.",
+      "Spesso ero da solo. Le regole erano tante e stavano nel vecchio sistema: le ho ricostruite e ho chiesto conferma al team su requisiti e usabilità. Il backend non c’era e non l’ho aspettato. Simulare dati realistici con chiamate API vere è stata un’idea mia: le schermate si comportano come il prodotto finito. L’ho realizzato con l’AI. Provando l’app e facendo audit su chi vede cosa nei due ruoli sono saltati fuori errori e doppioni. Li ho corretti.",
     approach: [
       "Dati simulati con chiamate API vere: un interruttore passa dai dati di prova a un server reale senza riscrivere le schermate.",
       "Menu, pagine e permessi diversi per i due ruoli, con componenti riutilizzabili.",
       "Prove dell’app e audit su chi vede cosa, fino a togliere errori e doppioni.",
     ],
     currentState:
-      "La demo funziona ancora e chiunque può provarla: si entra con un clic come amministratore o come dipendente, senza credenziali. Usa dati dimostrativi e le modifiche si perdono ricaricando la pagina. Il collegamento al backend e l’autenticazione reale restano sviluppi successivi.",
+      "La demo è online e non serve un login: con un clic entri come amministratore o come dipendente. Usa dati di prova, quindi le modifiche spariscono quando ricarichi. Backend e accesso reale sono il passo successivo.",
     nextSteps: [
       "Collegare il backend e l’accesso reale.",
       "Esportazione dei report in PDF ed Excel e notifiche vere, oggi solo nell’interfaccia.",
     ],
+    howItWorks: {
+      steps: [
+        { label: "Due ruoli", text: "Schermate React per due ruoli: amministratore e dipendente." },
+        { label: "Servizio dati", text: "Un solo servizio dati fa chiamate API reali." },
+        { label: "Dati simulati", text: "Oggi risponde con dati simulati realistici. Un interruttore lo porta su un server reale senza riscrivere le schermate." },
+        { label: "Permessi", text: "I permessi decidono chi vede cosa." },
+      ],
+    },
     stack: ["React", "TypeScript", "Vite", "Material UI", "Redux Toolkit"],
     links: [
       { label: "Apri la demo", href: "http://vb.pdmsystem.surge.sh/" },
@@ -88,7 +98,7 @@ export const projects: Project[] = [
     title: "MatchPro",
     category: "Organizzare il calcetto",
     summary:
-      "Un’app web per organizzare il calcetto: crei la partita, mandi il link, i giocatori si iscrivono e confermano, formi le squadre sul campo e parlate in chat. Progetto personale in React e Supabase.",
+      "Un’app web per il calcetto a 5, 7 o 11. Crei la partita e mandi il link. I giocatori si iscrivono e confermano, li trascini in squadra sul campo e la chat resta legata alla partita. Progetto personale in React e Supabase.",
     features: [
       "Crei una partita a 5, 7 o 11 con data, ora e campo cercato su OpenStreetMap; privata (solo con link) o pubblica.",
       "Inviti con un link: chi lo apre vede la partita anche senza account, entra con Google e si iscrive; si condivide su WhatsApp o con un tocco.",
@@ -100,16 +110,16 @@ export const projects: Project[] = [
       "Profilo con ruolo e livello, statistiche, badge, amici e giocatori suggeriti della stessa zona; si installa sul telefono come app.",
     ],
     context:
-      "Scegliere campo e orario, raccogliere adesioni, aggiornare i giocatori: MatchPro riunisce questi passaggi in un’applicazione web.",
+      "Scegliere campo e orario. Rincorrere le conferme nel gruppo. Avvisare tutti quando qualcosa cambia. MatchPro mette tutto in un’unica app web.",
     contribution:
-      "È nato da una mia esigenza: organizzare le partite con gli amici. Lo sviluppo con strumenti AI, in React, TypeScript e Supabase: decido cosa costruire, provo, controllo e correggo. Ho trovato i problemi provando l’app su vari dispositivi, anche con gli amici, poi ho corretto accesso, inviti, codici partita e primo ingresso (correzioni pronte, non ancora online).",
+      "È nato da una mia esigenza: organizzare le partite con gli amici. Lo sviluppo con strumenti AI, in React, TypeScript e Supabase. I problemi li ho trovati provandolo su vari dispositivi, anche con gli amici. Ho corretto accesso, inviti, codici partita e primo ingresso.",
     approach: [
       "Creazione, consultazione e partecipazione alle partite come percorsi centrali del prodotto.",
       "Ogni azione passa da funzioni del database con regole di accesso (RLS) su tutte le tabelle: l’app non scrive direttamente sui dati.",
       "Esportazione dei propri dati, eliminazione dell’account e cinque temi grafici nelle impostazioni.",
     ],
     currentState:
-      "Non è ancora stato usato da utenti reali. Lavorando da solo e senza fondi l’avevo messo in pausa; ora lo sto riprendendo. Una versione di prova è online; notifiche, email e piano a pagamento non sono ancora attivi.",
+      "Ancora nessun utente reale. L’avevo messo in pausa perché lavoravo da solo e senza fondi. Ora lo sto riprendendo. La versione di prova online non ha ancora le ultime correzioni né la nuova pagina iniziale, e notifiche, email e piano a pagamento non sono attivi.",
     nextSteps: [
       "Pubblicare le correzioni di accesso e inviti e la nuova pagina iniziale.",
       "Costruire notifiche vere per nuove partite e messaggi.",
@@ -173,7 +183,7 @@ export const projects: Project[] = [
     title: "Fitness Intelligence",
     category: "Coach di allenamento con agenti AI",
     summary:
-      "Un coach di allenamento personale costruito con agenti AI. Un agente valuta le sedute, script Python fanno i calcoli e ogni consiglio rimanda a una fonte controllata e dice quanto è certo.",
+      "Un coach di allenamento personale costruito con agenti AI. Script Python fanno i calcoli, un agente valuta ogni seduta e ogni consiglio rimanda a una fonte controllata e dice quanto è certo.",
     features: [
       "Dopo l’allenamento basta un comando: la nota scritta in palestra entra nello storico, il coach dà il suo parere e la nota della seduta successiva compare in Apple Notes.",
       "Le note di Apple Notes, scritte in formati diversi, diventano un unico storico ordinato.",
@@ -184,20 +194,31 @@ export const projects: Project[] = [
       "Una dashboard in React con dieci schermate: esercizi, calendario, volume per muscolo su una sagoma del corpo, record, pagina del coach e report stampabile su un periodo.",
     ],
     context:
-      "Volevo seguirmi da solo senza pagare un coach. Registravo gli allenamenti in Apple Notes, con formati diversi: mi serviva uno storico unico e un coach che proponesse la seduta successiva partendo dai miei dati e da studi che si possono controllare.",
+      "Mi alleno circa 4 volte a settimana e volevo seguire i miei progressi senza pagare un coach. Gli allenamenti stavano in Apple Notes, scritti in formati diversi. Mi serviva un unico storico e un coach che proponesse la seduta successiva partendo dai miei dati e da studi che chiunque può controllare.",
     contribution:
-      "L’idea è mia, compresi i revisori indipendenti. Ho fissato cosa doveva fare il coach e con quali limiti: dati solo sul mio Mac, costi minimi, nessuna regola senza la mia approvazione. Lo sviluppo con agenti AI: decido cosa costruire, provo, controllo i risultati e approvo le modifiche.",
+      "L’idea è mia, revisori indipendenti compresi. Ho deciso cosa deve fare il coach e dove si ferma: dati solo sul mio Mac, costi minimi, nessuna regola senza la mia approvazione. Lo sviluppo con agenti AI. Lo provo, controllo i risultati e approvo ogni modifica.",
     approach: [
       "Calcoli di volume, record e stalli affidati a script Python, mai all’AI a mente.",
       "Ogni tema scientifico passa da due revisori indipendenti e le fonti si controllano su Crossref.",
-      "Chi propone non è chi applica: l’agente coach ha l’istruzione di non modificare i file, propone e io approvo.",
+      "L’agente propone e io decido: ha l’istruzione di non modificare i file.",
     ],
     currentState:
-      "Lo uso per i miei allenamenti. Le immagini mostrano solo dati di prova inventati. Il progetto resta privato perché contiene dati personali.",
+      "Lo uso per i miei allenamenti. Resta privato perché contiene dati personali, quindi le immagini mostrano dati di prova inventati.",
     nextSteps: [
       "Approvare le regole di progressione e di scarico.",
       "In futuro, aprirlo ad altre persone con i loro dati.",
     ],
+    howItWorks: {
+      steps: [
+        { label: "Apple Notes", text: "Dopo l’allenamento scrivo la seduta in Apple Notes." },
+        { label: "Uno storico", text: "Un comando trasforma le note in un unico storico ordinato." },
+        { label: "Calcoli in Python", text: "Script Python calcolano volume, record, massimale stimato e stalli. Mai l’AI." },
+        { label: "Agente coach", text: "Un agente coach valuta la seduta su una base scientifica di 21 temi, ognuno controllato da due revisori indipendenti, con 465 DOI verificati su Crossref." },
+        { label: "Seduta successiva", text: "Scrive la seduta successiva in Apple Notes." },
+        { label: "Il mio ok", text: "Le regole di allenamento cambiano solo dopo la mia approvazione." },
+      ],
+      note: "Una dashboard React locale mostra lo storico.",
+    },
     stack: ["Claude Code", "Python", "React", "TypeScript", "Vite", "Tailwind CSS", "Recharts", "Apple Notes"],
     links: [{ label: "Codice", note: "Privato: contiene dati personali" }],
     status: "in-development",

@@ -3,8 +3,12 @@ import Link from "next/link";
 import { Arrow } from "@/components/arrow";
 import { FlyStage } from "@/components/flythrough/fly-stage";
 import { flythrough, type Lang } from "@/lib/flythrough";
-import { basePath } from "@/lib/i18n";
+import { HowItWorks } from "@/components/how-it-works";
+import { basePath, localized } from "@/lib/i18n";
 import { profile } from "@/lib/content";
+
+/* station id -> project slug, for the "how it works" steps kept with the project copy */
+const projectSlugs: Record<string, string> = { pdm: "hrm-gestionale", matchpro: "matchpro", coach: "fitness-intelligence" };
 
 /**
  * Home as one scroll-driven camera ride. Every text is server-rendered HTML;
@@ -15,10 +19,14 @@ import { profile } from "@/lib/content";
 export function FlythroughPage({ lang }: { lang: Lang }) {
   const copy = flythrough[lang];
   const { intro, about, contact } = copy;
+  const { projects } = localized(lang);
+  const cvHref = `/cv/valerio-bottari-cv-${lang}.pdf`;
 
   return (
     <div className="fly" lang={lang}>
-      <FlyStage screens={copy.stations.map((s) => ({ src: s.texture, accent: s.accent }))} />
+      <FlyStage
+        screens={copy.stations.map((s) => ({ src: s.texture, accent: s.accent, extras: s.extras.map((x) => x.texture) }))}
+      />
 
       <section className="fly-section fly-intro" data-fly-stop aria-labelledby="fly-title">
         <div className="shell fly-intro-inner">
@@ -31,11 +39,20 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
             <span className="fly-role">{intro.role}</span>
           </h1>
           <p className="fly-lead" data-fly-text>{intro.lead}</p>
+          <p className="fly-method" data-fly-text>{intro.method}</p>
+          <ul className="fly-facts" data-fly-text>
+            {intro.facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
           <div className="fly-actions" data-fly-text>
             <Link href={`#${copy.stations[0].id}`} className="btn btn-primary">
               {intro.cta}
               <Arrow />
             </Link>
+            <a className="btn btn-secondary" href={cvHref} download>
+              {copy.cvDownload}
+            </a>
             <Link href={copy.other.href} className="quiet-link" hrefLang={copy.other.href === "/" ? "en" : "it"}>
               {copy.other.label}
             </Link>
@@ -47,7 +64,9 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      {copy.stations.map((station, index) => (
+      {copy.stations.map((station, index) => {
+        const flow = projects.find((project) => project.slug === projectSlugs[station.id])?.howItWorks;
+        return (
         <section
           key={station.id}
           id={station.id}
@@ -66,6 +85,13 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
                 sizes="(max-width: 900px) 100vw, 50vw"
                 priority={index === 0}
               />
+              <div className="fly-thumbs">
+                {station.extras.map((screen) => (
+                  <a key={screen.src} href={screen.src}>
+                    <Image src={screen.src} alt={screen.alt} width={screen.width} height={screen.height} sizes="(max-width: 900px) 50vw, 25vw" />
+                  </a>
+                ))}
+              </div>
             </figure>
             <article className="fly-card" data-fly-text>
               <p className="fly-card-kicker">{station.kicker}</p>
@@ -77,6 +103,12 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
                   <p>{block.text}</p>
                 </div>
               ))}
+              <ul className="fly-proof">
+                {station.proof.map((fact) => (
+                  <li key={fact}>{fact}</li>
+                ))}
+              </ul>
+              {flow ? <HowItWorks flow={flow} label={copy.flow} compact /> : null}
               <ul className="fly-stack" aria-label="Stack">
                 {station.stack.map((item) => (
                   <li key={item}>{item}</li>
@@ -85,7 +117,12 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
               <p className="fly-status">{station.status}</p>
               <div className="fly-links">
                 {station.links.map((link) =>
-                  link.href ? (
+                  link.href?.startsWith("/") ? (
+                    <Link key={link.label} className="quiet-link" href={link.href}>
+                      {link.label}
+                      <Arrow />
+                    </Link>
+                  ) : link.href ? (
                     <a key={link.label} className="quiet-link" href={link.href} target="_blank" rel="noopener noreferrer">
                       {link.label}
                       <Arrow diagonal />
@@ -100,7 +137,8 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
             </article>
           </div>
         </section>
-      ))}
+        );
+      })}
 
       <section className="fly-section fly-about" data-fly-stop aria-labelledby="about-title">
         <div className="shell">
@@ -112,14 +150,6 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
               {text}
             </p>
           ))}
-          <ol className="fly-path">
-            {about.path.map((step) => (
-              <li key={step.text}>
-                <span>{step.period}</span>
-                {step.text}
-              </li>
-            ))}
-          </ol>
           </div>
         </div>
       </section>
@@ -135,6 +165,9 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
               {contact.email}
               <Arrow diagonal />
             </a>
+            <a className="btn btn-secondary" href={cvHref} download>
+              {copy.cvDownload}
+            </a>
             <Link className="quiet-link" href={`${basePath(lang)}/resume`}>
               {contact.cv}
               <Arrow />
@@ -145,6 +178,10 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
             </Link>
             <a className="quiet-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
               LinkedIn
+              <Arrow diagonal />
+            </a>
+            <a className="quiet-link" href={profile.github} target="_blank" rel="noopener noreferrer">
+              GitHub
               <Arrow diagonal />
             </a>
           </div>

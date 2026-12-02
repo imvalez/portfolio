@@ -1462,3 +1462,75 @@ button {
     transform: scaleX(1);
   }
 }
+
+/* "How it works": numbered steps joined by arrows, label beside the text (stacked on phones) */
+.flow {
+  display: grid;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: flow;
+}
+.detail-sections .flow > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  counter-increment: flow;
+  line-height: 1.7;
+}
+.flow strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.flow strong::before {
+  content: counter(flow) ". ";
+  color: var(--accent);
+}
+.flow > li:not(:last-child)::after {
+  content: "↓" / "";
+  position: absolute;
+  left: 26px;
+  bottom: -29px;
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 28px;
+}
+.detail-sections .flow-note {
+  margin-top: 18px;
+  font-size: 15px;
+}
+.flow-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.flow-compact strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+/* the arrow leads each step, so a wrapped line still starts from the previous one */
+.flow-compact li + li::before {
+  content: "→" / "";
+  margin-inline: 6px;
+  color: var(--fly-accent, var(--accent));
+}
+.resume-download {
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .detail-sections .flow > li {
+    grid-template-columns: 1fr;
+  }
+}

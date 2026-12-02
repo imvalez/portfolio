@@ -52,6 +52,20 @@ test("nessuna pagina pubblica mostra il numero di telefono", async () => {
   }
 });
 
+test("il CV in PDF si scarica nella lingua della pagina", async () => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    for (const [path, lang, count] of [["/", "en", 2], ["/it", "it", 2], ["/resume", "en", 1], ["/it/resume", "it", 1]]) {
+      await page.goto(`${base}${path}`);
+      const hrefs = await page.locator("a[download]").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+      assert.deepEqual(hrefs, Array(count).fill(`/cv/valerio-bottari-cv-${lang}.pdf`), path);
+      assert.equal((await page.request.get(`${base}${hrefs[0]}`)).status(), 200, path);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("i collegamenti di sezione della home raggiungono i contenuti anche senza JavaScript", async () => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1440, height: 1000 } });
   try {
@@ -114,7 +128,7 @@ test("in nessun punto dello scorrimento uno schermo 3D copre un testo leggibile"
       const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
       if (!webgl) continue;
       await page.locator('html[data-fly="3d"] .fly-stage canvas').waitFor({ timeout: 10000 });
-      await page.waitForFunction(() => (window.__flyPanels ?? []).filter(Boolean).length === 3, null, { timeout: 10000 });
+      await page.waitForFunction(() => (window.__flyPanels ?? []).filter(Boolean).length === 9, null, { timeout: 10000 });
       const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       for (let i = 0; i < 10; i++) {
         const top = Math.round((max * i) / 9);

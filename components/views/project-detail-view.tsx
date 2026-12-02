@@ -4,6 +4,7 @@ import { profile, siteUrl } from "@/lib/content";
 import { ProjectMedia } from "@/components/project-media";
 import { Arrow } from "@/components/arrow";
 import { Reveal } from "@/components/reveal";
+import { HowItWorks } from "@/components/how-it-works";
 import type { Lang } from "@/lib/flythrough";
 import { basePath, localized } from "@/lib/i18n";
 
@@ -13,6 +14,7 @@ const copy = {
     private: "Private preview · The project is in progress",
     stack: "Technologies",
     features: "What it does",
+    how: "How it works",
     context: "Where it comes from",
     contribution: "My contribution",
     approach: "How the work goes",
@@ -26,6 +28,7 @@ const copy = {
     private: "Anteprima privata · Il progetto è in lavorazione",
     stack: "Tecnologie del progetto",
     features: "Cosa fa",
+    how: "Come funziona",
     context: "Da dove nasce",
     contribution: "Il mio contributo",
     approach: "La direzione del lavoro",
@@ -111,6 +114,14 @@ export function ProjectDetailView({ lang, slug }: { lang: Lang; slug: string }) 
               </ul>
             </section>
           </Reveal>
+          {project.howItWorks ? (
+            <Reveal>
+              <section aria-labelledby="how-it-works">
+                <h2 id="how-it-works">{t.how}</h2>
+                <HowItWorks flow={project.howItWorks} label={t.how} />
+              </section>
+            </Reveal>
+          ) : null}
           <Reveal>
             <section>
               <h2>{t.context}</h2>

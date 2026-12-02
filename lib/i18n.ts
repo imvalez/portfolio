@@ -17,7 +17,7 @@ import type { Lang } from "@/lib/flythrough";
 
 type ProjectText = Pick<
   Project,
-  "title" | "category" | "summary" | "features" | "context" | "contribution" | "approach" | "currentState" | "nextSteps" | "links"
+  "title" | "category" | "summary" | "features" | "context" | "contribution" | "approach" | "howItWorks" | "currentState" | "nextSteps" | "links"
 > & { coverAlt?: string };
 
 const projectsEn: Record<string, ProjectText> = {
@@ -25,7 +25,7 @@ const projectsEn: Record<string, ProjectText> = {
     title: "PDM System",
     category: "HR management app",
     summary:
-      "The React frontend of a staff management system, rebuilt during my internship: two areas, admin and employee, with staff records, leave, business trips, clock-ins, reports and a calendar.",
+      "The React frontend of a staff management system, rebuilt during my internship. Two areas, admin and employee: staff records, leave, business trips, clock-ins, monthly reports and a calendar.",
     features: [
       "Two separate areas: employees get a shorter menu and cannot open the admin pages.",
       "Staff records: a list with search and filters by role and team, remaining leave, an employee profile and a form to add new staff.",
@@ -37,16 +37,16 @@ const projectsEn: Record<string, ProjectText> = {
       "Company settings: holidays and closures, teams with a leader, leave types and roles.",
     ],
     context:
-      "A React rewrite of a WordPress system for staff records, attendance and requests. In Bagheria, during my internship, I worked on the admin and employee areas.",
+      "From July 2025 to January 2026 I was an intern at PDM System. Their staff records, attendance and requests ran on WordPress. My job was the React rewrite of the admin and employee areas.",
     contribution:
-      "I was often working alone and the company rules were many: I rebuilt them by asking for confirmation on requirements and usability, then moved on without waiting for the backend. The idea was mine: simulate realistic data through real API calls, so the screens behave like the finished product. I built it with AI, then tested the app and ran audits on what had to exist and who sees what, until I found and fixed errors and duplicates.",
+      "I was often on my own. The rules were many and lived in the old system, so I pieced them together and checked requirements and usability with the team. There was no backend, and I didn't wait for one. Simulated data through real API calls was my idea: the screens behave like the finished product. I built it with AI. Testing the app and auditing who sees what turned up errors and duplicates. I fixed them.",
     approach: [
       "Simulated data through real API calls: one switch moves from demo data to a real server without rewriting the screens.",
       "Different menus, pages and permissions for the two roles, with reusable components.",
       "Testing the app and auditing who sees what, until errors and duplicates were gone.",
     ],
     currentState:
-      "The demo still works and anyone can try it: one click to enter as admin or employee, no credentials. It uses demo data and changes are lost when you reload the page. The backend connection and real authentication are later steps.",
+      "The demo is live and you don't need a login: one click to enter as admin or employee. It runs on demo data, so changes vanish when you reload. Backend and real sign-in are next.",
     nextSteps: [
       "Connect the backend and real sign-in.",
       "PDF and Excel export of the reports and real notifications, today only in the interface.",
@@ -55,13 +55,21 @@ const projectsEn: Record<string, ProjectText> = {
       { label: "Try the demo", href: "http://vb.pdmsystem.surge.sh/" },
       { label: "Code", note: "Private code" },
     ],
+    howItWorks: {
+      steps: [
+        { label: "Two roles", text: "React screens for two roles: admin and employee." },
+        { label: "Data service", text: "One data service makes real API calls." },
+        { label: "Simulated data", text: "Today it answers with realistic simulated data. One switch moves it to a real server without rewriting the screens." },
+        { label: "Permissions", text: "Permissions decide who sees what." },
+      ],
+    },
     coverAlt: "Admin dashboard of the PDM System demo, with demo data about employees and requests.",
   },
   matchpro: {
     title: "MatchPro",
     category: "Organising five-a-side football",
     summary:
-      "A web app to organise five-a-side football: create the match, send the link, players join and confirm, build the teams on the pitch and chat. A personal project in React and Supabase.",
+      "A web app for 5, 7 or 11-a-side football. Create the match and send the link. Players join and confirm, you drag them into teams on the pitch, and the chat stays with the match. A personal project in React and Supabase.",
     features: [
       "Create a 5, 7 or 11-a-side match with date, time and a pitch searched on OpenStreetMap; private (link only) or public.",
       "Invite with a link: whoever opens it sees the match even without an account, signs in with Google and joins; share it on WhatsApp or with one tap.",
@@ -73,16 +81,16 @@ const projectsEn: Record<string, ProjectText> = {
       "A profile with position and level, stats, badges, friends and suggested players from the same area; it installs on the phone like an app.",
     ],
     context:
-      "Choosing pitch and time, collecting confirmations, keeping players updated: MatchPro brings these steps into one web app.",
+      "Picking a pitch and a time. Chasing confirmations in the group chat. Telling everyone what changed. MatchPro puts all of it in one web app.",
     contribution:
-      "It started from my own need: organising matches with friends. I build it with AI tools, in React, TypeScript and Supabase: I decide what to build, test it, check it and fix it. I found the problems by using the app on different devices, also with friends, then fixed sign-in, invites, match codes and the first visit (fixes ready, not online yet).",
+      "It started from my own need: organising matches with friends. I build it with AI tools, in React, TypeScript and Supabase. Testing it on different devices, with friends too, is how I found the problems. I fixed sign-in, invites, match codes and the first visit.",
     approach: [
       "Creating, browsing and joining matches as the core flows of the product.",
       "Every action goes through database functions with access rules (RLS) on every table: the app never writes to the data directly.",
       "Export your own data, delete your account and pick one of five themes in the settings.",
     ],
     currentState:
-      "No real users yet. Working alone and without funding, I had paused it; now I am relaunching it. A test version is online; notifications, emails and a paid plan are not active yet.",
+      "No real users yet. I paused it while I was working alone with no funding. Now I'm bringing it back. The test version online doesn't have the latest fixes or the new landing page yet, and notifications, emails and a paid plan aren't on.",
     nextSteps: [
       "Publish the sign-in and invite fixes and the new landing page.",
       "Build real notifications for new matches and messages.",
@@ -129,7 +137,7 @@ const projectsEn: Record<string, ProjectText> = {
     title: "Fitness Intelligence",
     category: "Training coach with AI agents",
     summary:
-      "A personal training coach built with AI agents. One agent evaluates the sessions, Python scripts do the maths and each piece of advice points to a checked source and says how certain it is.",
+      "A personal training coach built with AI agents. Python scripts do the maths, an agent reviews each session, and every piece of advice points to a checked source and says how sure it is.",
     features: [
       "After a workout, one command is enough: the note written at the gym goes into the history, the coach gives feedback and the next session's note appears in Apple Notes.",
       "Apple Notes entries, written in different formats, become one ordered history.",
@@ -140,21 +148,32 @@ const projectsEn: Record<string, ProjectText> = {
       "A React dashboard with ten screens: exercises, calendar, volume per muscle on a body map, records, a coach page and a printable report for any period.",
     ],
     context:
-      "I wanted to follow my own training without paying a coach. I logged workouts in Apple Notes, in different formats: I needed one history and a coach that suggests the next session from my data and from studies anyone can check.",
+      "I train about 4 times a week and wanted to follow my own progress without paying a coach. My workouts sat in Apple Notes, in different formats. I needed one history and a coach that suggests the next session from my data and from studies anyone can check.",
     contribution:
-      "The idea is mine, including the independent reviewers. I set what the coach must do and within which limits: data only on my Mac, minimal costs, no rule without my approval. I build it with AI agents: I decide what to build, test it, check the results and approve the changes.",
+      "The idea is mine, the independent reviewers too. I set what the coach must do and where it stops: data stays on my Mac, costs stay minimal, and no rule applies without my approval. I build it with AI agents. I test it, check the results and approve every change.",
     approach: [
       "Volume, records and plateaus are calculated by Python scripts, never by the AI in its head.",
       "Every scientific topic goes through two independent reviewers and sources are checked against Crossref.",
-      "Whoever proposes is not whoever applies: the coach agent is instructed never to edit files; it proposes and I approve.",
+      "The agent proposes and I decide: it is told never to edit files.",
     ],
     currentState:
-      "I use it for my own training. The images show invented demo data only. The project stays private because it holds personal data.",
+      "I use it for my own training. It stays private because it holds personal data, so the images show invented demo data.",
     nextSteps: [
       "Approve the progression and deload rules.",
       "In the future, open it to other people with their own data.",
     ],
     links: [{ label: "Code", note: "Private: it contains personal data" }],
+    howItWorks: {
+      steps: [
+        { label: "Apple Notes", text: "After a workout I write the session in Apple Notes." },
+        { label: "One history", text: "One command turns the notes into one ordered history." },
+        { label: "Python maths", text: "Python scripts calculate volume, records, estimated one-rep max and plateaus. Never the AI." },
+        { label: "Coach agent", text: "A coach agent reviews the session against a science base of 21 topics, each checked by two independent reviewers, with 465 DOIs checked on Crossref." },
+        { label: "Next session", text: "It writes the next session in Apple Notes." },
+        { label: "My approval", text: "Training rules change only after I approve." },
+      ],
+      note: "A local React dashboard shows the history.",
+    },
     coverAlt: "Fitness Intelligence dashboard with invented demo data: weekly training volume per muscle group.",
   },
   "portfolio-tattoo": {

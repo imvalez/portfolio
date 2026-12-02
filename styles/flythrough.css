@@ -143,23 +143,6 @@
   color: var(--quiet);
   font-size: 14px;
 }
-.fly-path {
-  margin-top: 28px;
-  padding: 0;
-  list-style: none;
-  border-left: 1px solid var(--line);
-}
-.fly-path li {
-  position: relative;
-  padding: 0 0 18px 24px;
-  color: var(--muted);
-}
-.fly-path span {
-  display: block;
-  color: var(--accent-warm);
-  font-family: var(--font-mono), monospace;
-  font-size: 13px;
-}
 
 /* ---- 3D layout ---- */
 .fly-stage {
@@ -220,8 +203,7 @@ html[data-fly="3d"] .fly-block {
   margin-top: 14px;
 }
 html[data-fly="3d"] .fly-block p,
-html[data-fly="3d"] .fly-status,
-html[data-fly="3d"] .fly-path li {
+html[data-fly="3d"] .fly-status {
   font-size: 14px;
   line-height: 1.6;
 }
@@ -230,9 +212,6 @@ html[data-fly="3d"] .fly-stack {
 }
 html[data-fly="3d"] .fly-status {
   margin-top: 14px;
-}
-html[data-fly="3d"] .fly-path li {
-  padding-bottom: 10px;
 }
 html[data-fly="3d"] .fly-contact {
   min-height: 100svh;
@@ -274,5 +253,65 @@ html[data-fly="3d"] .site-footer {
   html[data-fly="3d"] .fly-about {
     min-height: 0;
     padding-top: 40svh;
+  }
+}
+
+/* two more real screens under the main one (plain page; the 3D shows them as screens) */
+.fly-thumbs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.fly-thumbs a {
+  display: block;
+}
+.fly-thumbs img {
+  border-radius: 10px;
+}
+
+/* v3: the method line, the hero facts and each project's facts in evidence */
+.fly-method {
+  max-width: 36rem;
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 16px;
+}
+.fly-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 0;
+  list-style: none;
+}
+.fly-facts li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.fly-proof {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.fly-proof li::before {
+  content: "✓" / "";
+  margin-right: 8px;
+  color: var(--fly-accent, var(--accent));
+}
+html[data-fly="3d"] .fly-proof {
+  margin-top: 12px;
+}
+/* phones: the CTAs (projects, CV) belong in the first screen */
+@media (max-width: 900px) {
+  html[data-fly="3d"] .fly-intro {
+    padding-top: 5svh;
   }
 }

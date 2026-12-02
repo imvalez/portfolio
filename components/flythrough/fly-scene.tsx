@@ -7,7 +7,7 @@ import { scrollToStop, stopScroll } from "@/lib/fly-path";
 
 /** Lazily loaded half of FlyStage: the only module of the home that pulls three.js. */
 
-export type FlyScreen = { src: string; accent: string };
+export type FlyScreen = { src: string; accent: string; extras: string[] };
 
 const BG = "#080d18";
 const SCREEN: [number, number] = [4.8, 3];
@@ -18,6 +18,15 @@ const CENTERS = [
   new THREE.Vector3(3, 0.5, -24),
   new THREE.Vector3(-2.5, -0.3, -38),
 ];
+/* Two smaller real screens per project, below the main one, a little behind it
+   and turned inwards: the camera stop frames the whole cluster. */
+const EXTRA_SCALE = 0.44;
+const EXTRAS = [
+  { offset: new THREE.Vector3(-1.34, -2.5, -0.5), turn: 0.2 },
+  { offset: new THREE.Vector3(1.34, -2.5, -0.5), turn: -0.2 },
+];
+/* cluster height (main top to extras bottom) and the y of its middle, relative to CENTERS */
+const CLUSTER = { height: 4.9, middle: -0.8 };
 const END = new THREE.Vector3(0, 0, -72);
 /* Stops in the page: intro, three projects, about, contact (see FlythroughPage). */
 const STOPS = 5;
@@ -51,12 +60,15 @@ function keyframes(aspect: number) {
   const wide = aspect >= 1;
   const half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
   // wide: the screenshot takes about half the width, right of the text card;
-  // narrow: it fills the width (with a margin) above the card
-  const share = wide ? 0.5 : 0.87;
-  const distance = SCREEN[0] / share / aspect / (2 * half);
+  // narrow: it fills the width (with a margin), the extras below it, above the card
+  const share = wide ? 0.48 : 0.87;
+  // wide: also keep the whole cluster within about 78% of the height, below the header
+  const distance = Math.max(SCREEN[0] / share / aspect, wide ? CLUSTER.height / 0.78 : 0) / (2 * half);
   const shift = wide
-    ? new THREE.Vector3(-0.22 * 2 * distance * half * aspect, 0, 0)
-    : new THREE.Vector3(0, -distance * half * 0.45, 0);
+    ? // cluster centred a little below the middle (5% of the height), clear of the header
+      new THREE.Vector3(-0.22 * 2 * distance * half * aspect, CLUSTER.middle + 0.05 * 2 * distance * half, 0)
+    : // phone: the cluster sits in the middle, between the header and the card below
+      new THREE.Vector3(0, CLUSTER.middle, 0);
   const pos: THREE.Vector3[] = [new THREE.Vector3(0, 1.4, 9), new THREE.Vector3(0, 0.8, 3)];
   // intro: aim left of the first screen (wide) so it sits right of the hero text,
   // or above it (narrow) so it sits below the text
@@ -125,11 +137,13 @@ function Rig() {
 
 const corner = new THREE.Vector3();
 
-/** The screen's rectangle in viewport pixels; the whole viewport once the camera is inside it. */
-function projectedBox(center: THREE.Vector3, camera: THREE.Camera, width: number, height: number): Box {
+/** The framed screen's rectangle in viewport pixels (any position, turn and scale);
+    the whole viewport once a corner is at or behind the camera. */
+function projectedBox(screen: THREE.Object3D, camera: THREE.Camera, width: number, height: number): Box {
   const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+  screen.updateWorldMatrix(true, false);
   for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    corner.set(center.x + (x * (SCREEN[0] + 0.12)) / 2, center.y + (y * (SCREEN[1] + 0.12)) / 2, center.z);
+    corner.set((x * (SCREEN[0] + 0.12)) / 2, (y * (SCREEN[1] + 0.12)) / 2, 0).applyMatrix4(screen.matrixWorld);
     if (corner.clone().applyMatrix4(camera.matrixWorldInverse).z > -0.1) return { left: 0, top: 0, right: width, bottom: height };
     corner.project(camera);
     box.left = Math.min(box.left, ((corner.x + 1) / 2) * width);
@@ -140,8 +154,11 @@ function projectedBox(center: THREE.Vector3, camera: THREE.Camera, width: number
   return box;
 }
 
-function Screen({ screen, center, index }: { screen: FlyScreen; center: THREE.Vector3; index: number }) {
-  const texture = useLoader(THREE.TextureLoader, screen.src);
+type ScreenProps = { src: string; accent: string; position: THREE.Vector3; turn?: number; scale?: number; index: number };
+
+function Screen({ src, accent, position, turn = 0, scale = 1, index }: ScreenProps) {
+  const texture = useLoader(THREE.TextureLoader, src);
+  const group = useRef<THREE.Group>(null);
   const material = useRef<THREE.MeshBasicMaterial>(null);
   const frame = useRef<THREE.MeshBasicMaterial>(null);
   const visibility = useRef(1);
@@ -151,9 +168,10 @@ function Screen({ screen, center, index }: { screen: FlyScreen; center: THREE.Ve
   useFrame(({ camera, size }, delta) => {
     camera.updateMatrixWorld();
     // fade the screen out as the camera passes through it, so "entering" never shows a clipped plane
-    const gap = camera.position.z - center.z;
+    const gap = camera.position.z - position.z;
     const passing = THREE.MathUtils.clamp((gap - 0.35) / 1.4, 0, 1);
-    const rect = projectedBox(center, camera, size.width, size.height);
+    if (!group.current) return;
+    const rect = projectedBox(group.current, camera, size.width, size.height);
     const behindText = passing > 0 && textBoxes(size.width, size.height).some((text) => overlaps(rect, text));
     const goal = behindText ? OCCLUDED_OPACITY : 1;
     // fade quickly towards the goal, but never sit above it while text is covered
@@ -167,10 +185,10 @@ function Screen({ screen, center, index }: { screen: FlyScreen; center: THREE.Ve
   });
 
   return (
-    <group position={center}>
+    <group ref={group} position={position} rotation-y={turn} scale={scale}>
       <mesh position={[0, 0, -0.02]}>
         <planeGeometry args={[SCREEN[0] + 0.12, SCREEN[1] + 0.12]} />
-        <meshBasicMaterial ref={frame} color={screen.accent} transparent />
+        <meshBasicMaterial ref={frame} color={accent} transparent />
       </mesh>
       <mesh>
         <planeGeometry args={SCREEN} />
@@ -225,11 +243,23 @@ export function FlyScene({ screens, onError }: { screens: FlyScreen[]; onError: 
       <Rig />
       <Stars />
       <gridHelper args={[220, 110, "#1f3152", "#111c31"]} position={[0, -3, -30]} />
-      <Suspense fallback={null}>
-        {screens.slice(0, CENTERS.length).map((screen, index) => (
-          <Screen key={screen.src} screen={screen} center={CENTERS[index]} index={index} />
-        ))}
-      </Suspense>
+      {screens.slice(0, CENTERS.length).flatMap((screen, project) => [
+        <Suspense key={screen.src} fallback={null}>
+          <Screen src={screen.src} accent={screen.accent} position={CENTERS[project]} index={project * 3} />
+        </Suspense>,
+        ...screen.extras.slice(0, EXTRAS.length).map((src, k) => (
+          <Suspense key={src} fallback={null}>
+            <Screen
+              src={src}
+              accent={screen.accent}
+              position={CENTERS[project].clone().add(EXTRAS[k].offset)}
+              turn={EXTRAS[k].turn}
+              scale={EXTRA_SCALE}
+              index={project * 3 + 1 + k}
+            />
+          </Suspense>
+        )),
+      ])}
       <mesh position={END}>
         <ringGeometry args={[2.3, 2.42, 96]} />
         <meshBasicMaterial color="#f0a868" />

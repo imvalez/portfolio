@@ -5,19 +5,20 @@ My personal portfolio as a junior full-stack developer: a bilingual site where s
 **Live:** https://valeriobottari.dev (English) · https://valeriobottari.dev/it (Italian)
 
 <p align="center">
-  <img src="docs/screenshot-flythrough/desktop-en-0.jpg" alt="Home page: name, role and the start of the 3D camera path" width="720">
+  <img src="docs/readme/home-desktop.jpg" alt="Home page: name, role, three facts and the start of the 3D camera path" width="720">
 </p>
 <p align="center">
-  <img src="docs/screenshot-flythrough/desktop-en-2.jpg" alt="Scrolling stops the camera at the MatchPro project" width="520">
-  <img src="docs/screenshot-flythrough/telefono-en-0.jpg" alt="Home page on a phone" width="180">
+  <img src="docs/readme/project-desktop.jpg" alt="Scrolling stops the camera at the HR app from my internship" width="520">
+  <img src="docs/readme/home-phone.jpg" alt="Home page on a phone" width="180">
 </p>
 
 ## Features
 
 - Home page with a 3D camera driven by scrolling, through three of my projects
+- Three real screens per project inside the 3D scene, and a "how it works" diagram on two case studies
 - Plain HTML version when WebGL is missing, the user prefers reduced motion or the 3D scene fails; the text is always in the page
 - English at `/`, Italian under `/it`
-- Case studies and résumé in both languages; privacy and cookie pages in Italian
+- Case studies, résumé, privacy and cookie pages in both languages; the résumé downloads as a PDF
 - No backend and no forms: contact links open email or LinkedIn
 
 ## Stack
@@ -43,6 +44,8 @@ npm run build      # production build, as on Vercel
 ```
 
 No environment variables or API keys are needed.
+
+The résumé PDFs behind the "Download CV" button are not in this repository: the button works on the live site. Locally the link returns 404 and the browser test for the download fails.
 
 Other scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:browser`.
 

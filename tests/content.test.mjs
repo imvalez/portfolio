@@ -54,7 +54,7 @@ test("le schede distinguono maturità, visibilità e integrazioni ancora previst
     (project) => project.slug === "hrm-gestionale",
   );
   assert.match(pdm.contribution, /requisiti|usabilità/);
-  assert.match(pdm.currentState, /dimostrativi/);
+  assert.match(pdm.currentState, /dimostrativi|di prova/);
   assert.match(
     content.projects.find((project) => project.slug === "matchpro").summary,
     /calcetto/,

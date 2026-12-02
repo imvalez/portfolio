@@ -16,6 +16,7 @@ export const resumeCopy = {
     toolsNote: "The tools used in the internship and in the projects shown here.",
     skillsLabel: "Skills",
     languages: "Languages and driving licences",
+    download: "Download CV (PDF)",
   },
   it: {
     title: "Percorso e CV",
@@ -29,6 +30,7 @@ export const resumeCopy = {
     toolsNote: "Gli strumenti usati nel tirocinio e nei progetti presentati qui.",
     skillsLabel: "Competenze",
     languages: "Lingue e patenti",
+    download: "Scarica il CV (PDF)",
   },
 };
 
@@ -41,6 +43,9 @@ export function ResumeView({ lang }: { lang: Lang }) {
         <p className="section-kicker">{t.kicker}</p>
         <h1 id="percurso-title">{t.heading}</h1>
         <p>{t.intro}</p>
+        <a className="btn btn-primary resume-download" href={`/cv/valerio-bottari-cv-${lang}.pdf`} download>
+          {t.download}
+        </a>
       </div>
       <Journey chapters={story} id="percorso" headingLevel={2} lang={lang} />
 
