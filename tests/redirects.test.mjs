@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import ts from "typescript";
+
+const source = ts.transpileModule(
+  readFileSync(new URL("../next.config.ts", import.meta.url), "utf8"),
+  { compilerOptions: { module: ts.ModuleKind.ESNext } },
+).outputText;
+const { default: config } = await import(
+  `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
+);
+
+test("i vecchi link italiani raggiungono le pagine italiane", async () => {
+  const rules = await config.redirects();
+  const expected = new Map([
+    ["/progetti", "/it/projects"],
+    ["/progetti/pdm-system", "/it/projects/hrm-gestionale"],
+    ["/progetti/:slug", "/it/projects/:slug"],
+  ]);
+  for (const [source, destination] of expected) {
+    const rule = rules.find((item) => item.source === source);
+    assert.ok(rule, `Redirect mancante per ${source}`);
+    assert.equal(rule.destination, destination);
+    assert.equal(rule.permanent, true);
+  }
+  assert.ok(
+    rules.findIndex((rule) => rule.source === "/progetti/pdm-system") <
+      rules.findIndex((rule) => rule.source === "/progetti/:slug"),
+    "Lo slug PDM storico deve essere risolto prima della regola generica",
+  );
+});
+
+test("il vecchio esercizio scolastico resta fuori dai casi studio", async () => {
+  const rules = await config.redirects();
+  const rule = rules.find((item) => item.source === "/projects/product-user-manager");
+  assert.equal(rule?.destination, "/projects");
+  assert.equal(rule?.permanent, true);
+});

@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import ts from "typescript";
+
+const compile = (path) =>
+  ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.ESNext },
+  }).outputText;
+const dataUrl = (source) =>
+  `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
+const contentUrl = dataUrl(compile("../lib/content.ts"));
+const code = compile("../lib/page-metadata.ts").replaceAll(
+  '"@/lib/content"',
+  JSON.stringify(contentUrl),
+);
+const { pageMetadata } = await import(dataUrl(code));
+
+test("canonical e URL social identificano la stessa pagina", () => {
+  for (const path of ["/projects", "/resume", "/projects/matchpro"]) {
+    const metadata = pageMetadata({
+      title: "Pagina",
+      description: "Descrizione concreta.",
+      path,
+    });
+    assert.equal(
+      metadata.alternates.canonical,
+      `https://valeriobottari.dev${path}`,
+    );
+    assert.equal(metadata.openGraph.url, metadata.alternates.canonical);
+    assert.equal(metadata.openGraph.description, metadata.description);
+    assert.equal(metadata.twitter.description, metadata.description);
+    assert.equal(metadata.title, "Pagina");
+    assert.equal(metadata.openGraph.title, "Pagina | Valerio Bottari");
+    for (const image of [
+      ...metadata.openGraph.images,
+      ...metadata.twitter.images,
+    ])
+      assert.match(image.url, /^https:\/\/valeriobottari\.dev\//);
+  }
+});

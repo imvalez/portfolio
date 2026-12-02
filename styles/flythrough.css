@@ -1,0 +1,278 @@
+/* 3D flythrough home. Base rules = the plain page (no WebGL, reduced motion,
+   no JS). html[data-fly="3d"] = the tall, see-through layout over the canvas. */
+.fly {
+  position: relative;
+}
+.fly-section {
+  position: relative;
+  z-index: 1;
+  padding-block: 96px;
+}
+.fly-intro {
+  min-height: calc(100svh - 90px);
+  display: grid;
+  align-items: center;
+}
+.fly-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 28px;
+}
+.fly-name {
+  display: block;
+  font-family: var(--font-editorial), serif;
+  font-size: clamp(64px, 10vw, 148px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+.fly-role {
+  display: block;
+  margin-top: 22px;
+  font-size: clamp(26px, 3vw, 40px);
+  letter-spacing: -0.04em;
+}
+.fly-lead {
+  max-width: 36rem;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 18px;
+}
+.fly-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin-top: 36px;
+}
+.fly-hint {
+  margin-top: 56px;
+  color: var(--quiet);
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* text blocks hug their content: the 3D screens fade only where text really is */
+.fly-intro-inner > * {
+  width: fit-content;
+}
+.fly-fallback-note {
+  margin-top: 12px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.fly-station-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.fly-figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--fly-accent, var(--line));
+}
+.fly-card,
+.fly-panel {
+  max-width: 34rem;
+}
+.fly-panel {
+  max-width: 46rem;
+}
+.fly-card-kicker {
+  color: var(--fly-accent, var(--accent));
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.fly-card h2,
+.fly-panel h2 {
+  font-size: clamp(30px, 3.2vw, 46px);
+}
+.fly-card-lead {
+  margin-top: 18px;
+  color: var(--ink);
+  font-size: 17px;
+}
+.fly-block {
+  margin-top: 22px;
+}
+.fly-block h3 {
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--fly-accent, var(--accent));
+}
+.fly-block p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.fly-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+}
+.fly-stack li {
+  padding: 3px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fly-status {
+  margin-top: 20px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.fly-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 20px;
+}
+.fly-note {
+  color: var(--quiet);
+  font-size: 14px;
+}
+.fly-path {
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+.fly-path li {
+  position: relative;
+  padding: 0 0 18px 24px;
+  color: var(--muted);
+}
+.fly-path span {
+  display: block;
+  color: var(--accent-warm);
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+}
+
+/* ---- 3D layout ---- */
+.fly-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.fly-stage canvas {
+  display: block;
+}
+html[data-fly="3d"] .fly-figure,
+html[data-fly="3d"] .fly-fallback-note {
+  display: none;
+}
+html[data-fly="3d"] .fly-intro {
+  min-height: 100svh;
+  align-items: start;
+  padding-top: 18svh;
+}
+html[data-fly="3d"] .fly-station,
+html[data-fly="3d"] .fly-about {
+  min-height: 190svh;
+}
+/* the inner box fills the tall section, so the sticky card has room to stay */
+html[data-fly="3d"] .fly-station,
+html[data-fly="3d"] .fly-about {
+  display: flex;
+  flex-direction: column;
+}
+html[data-fly="3d"] .fly-station-inner,
+html[data-fly="3d"] .fly-about > .shell {
+  display: block;
+  flex: 1;
+}
+/* the card stays on screen (left) while the camera frames the screenshot (right) */
+html[data-fly="3d"] .fly-card,
+html[data-fly="3d"] .fly-about .fly-panel {
+  position: sticky;
+  top: 104px;
+  padding: 28px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgb(8 13 24 / 0.86);
+  max-width: min(29rem, 40vw);
+}
+/* compact card: it must fit one screen next to the screenshot */
+html[data-fly="3d"] .fly-card h2,
+html[data-fly="3d"] .fly-panel h2 {
+  font-size: clamp(26px, 2.3vw, 34px);
+}
+html[data-fly="3d"] .fly-card-lead {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+html[data-fly="3d"] .fly-block {
+  margin-top: 14px;
+}
+html[data-fly="3d"] .fly-block p,
+html[data-fly="3d"] .fly-status,
+html[data-fly="3d"] .fly-path li {
+  font-size: 14px;
+  line-height: 1.6;
+}
+html[data-fly="3d"] .fly-stack {
+  margin-top: 16px;
+}
+html[data-fly="3d"] .fly-status {
+  margin-top: 14px;
+}
+html[data-fly="3d"] .fly-path li {
+  padding-bottom: 10px;
+}
+html[data-fly="3d"] .fly-contact {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+html[data-fly="3d"] .fly-contact .fly-panel {
+  padding: 28px 30px;
+  border-radius: var(--radius);
+  background: rgb(8 13 24 / 0.72);
+}
+/* site footer sits above the canvas */
+html[data-fly="3d"] .site-footer {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .fly-station-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  /* phone hero: the first screenshot takes the space of the scroll hint, below the buttons */
+  html[data-fly="3d"] .fly-hint {
+    display: none;
+  }
+  /* phone: the screenshot owns the top of the screen, the card scrolls in below it */
+  html[data-fly="3d"] .fly-station {
+    min-height: 0;
+    padding-top: 75svh;
+  }
+  html[data-fly="3d"] .fly-card,
+  html[data-fly="3d"] .fly-about .fly-panel {
+    position: static;
+    max-width: none;
+    padding: 22px 20px;
+  }
+  html[data-fly="3d"] .fly-about {
+    min-height: 0;
+    padding-top: 40svh;
+  }
+}

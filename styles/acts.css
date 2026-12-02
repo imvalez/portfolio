@@ -1,0 +1,133 @@
+
+
+/* Kicker lead-ins carry the act number as a small chip before the label. */
+.act-kicker {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #9bc0ff40;
+  border-radius: 50%;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.skill-meter {
+  display: block;
+  width: 150px;
+  height: 4px;
+  border-radius: 999px;
+  background: #ffffff14;
+  overflow: hidden;
+}
+.skill-meter-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Artifact stage: the WebGL slot where a low-poly artifact takes the cover place. */
+.artifact-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+}
+.card-artifact {
+  position: absolute;
+  inset: 0;
+}
+
+/* Footer credit: the quiet coda under the site footer row. */
+.footer-credit {
+  margin: 26px auto 0;
+  max-width: 1240px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+/* Project card typography: mono category marker and editorial name. */
+.project-name {
+  font-size: clamp(34px, 3.3vw, 46px);
+  letter-spacing: -0.045em;
+  margin-bottom: 21px;
+}
+.project-category-mono {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+/* Reduced motion: ghosts, drawers and meter fills hold their final state. */
+@media (prefers-reduced-motion: reduce) {
+  .skill-meter-fill {
+    transform: scaleX(var(--level, 1)) !important;
+  }
+}
+
+/* Uniform hash landing offset for home acts. */
+#top, #il-metodo, #progetti, #altri-lavori, #chi-sono, #contact-now, #profilo {
+  scroll-margin-top: 110px;
+}
+.toolbelt-chip {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 94px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+.toolbelt-chip strong {
+  font-family: var(--font-heading), sans-serif;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--skill-accent, var(--ink));
+}
+.toolbelt-chip span {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) and (pointer: fine) {
+  .toolbelt-chip:hover,
+  .toolbelt-chip:focus-visible {
+    border-color: var(--skill-accent, var(--accent));
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #1c324018;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toolbelt-chip { transition: border-color 120ms ease, background-color 120ms ease; }
+  .toolbelt-chip:hover, .toolbelt-chip:focus-visible { transform: none; box-shadow: none; }
+}
+@media (max-width: 560px) {
+  .toolbelt-chip { min-height: 84px; padding: 16px 18px; }
+}
+
+/* Sharper section markers: wider tracking, heavier weight, tabular figures. */
+.section-kicker {
+  letter-spacing: 0.16em !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.act-kicker {
+  font-variant-numeric: tabular-nums;
+}
