@@ -5,7 +5,7 @@ type Text = { alt: string; caption: string };
 type Shot = { src: string; width: number; height: number; it: Text; en: Text };
 
 /** The reading order of the project pages: the "next project" card follows it, then loops. */
-export const projectOrder = ["hrm-gestionale", "matchpro", "fitness-intelligence", "sito-vivo", "portfolio-tattoo"];
+export const projectOrder = ["hrm-gestionale", "matchpro", "fitness-intelligence", "portfolio-tattoo", "sito-vivo"];
 
 const wide = (name: string) => ({ src: `/projects/${name}.jpg`, width: 1440, height: 900 });
 const phone = (name: string) => ({ src: `/projects/${name}.jpg`, width: 780, height: 1688 });

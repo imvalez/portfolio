@@ -101,7 +101,7 @@ export function Micro() {
           { transform: `translate(${box.left}px, ${box.top}px)`, opacity: 1 },
           { transform: `translate(${box.left}px, ${box.top - window.innerHeight * 0.7}px) scale(1.6)`, opacity: 0 },
         ],
-        { duration: 600, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
+        { duration: 450, easing: EASE },
       );
       flight.onfinish = flight.oncancel = () => rocket.remove();
       lights(6, (index) => ({ x: box.left + box.width / 2 - 3, y: box.bottom - index * 18, dx: (index - 2.5) * 5, dy: 22, delay: index * 60 }));

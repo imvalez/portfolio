@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       { source: "/progetti/:slug", destination: "/it/projects/:slug", permanent: true },
       { source: "/projects/product-user-manager", destination: "/projects", permanent: true },
       { source: "/projects/martina-cangemi", destination: "/projects/portfolio-tattoo", permanent: true },
+      { source: "/it/projects/product-user-manager", destination: "/it/projects", permanent: true },
+      { source: "/it/projects/martina-cangemi", destination: "/it/projects/portfolio-tattoo", permanent: true },
     ];
   },
   async headers() {

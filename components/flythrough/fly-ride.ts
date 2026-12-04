@@ -36,7 +36,7 @@ export const ride = {
   /** the last touch (or pen), same coordinates, and when it happened (performance.now()): only the companion's eyes follow it */
   touch: { point: new THREE.Vector2(), at: -Infinity },
   accent: new THREE.Color(ORANGE),
-  /** text blocks on screen this frame, in viewport pixels */
+  /** text blocks on screen at the last measure (scroll, resize, timer), in viewport pixels */
   texts: [] as Box[],
   spots: [] as Spot[],
   /** the stop where he waves on arrival, besides the last one */

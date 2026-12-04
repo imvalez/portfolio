@@ -50,3 +50,26 @@ test("una pagina con immagine propria la usa per Open Graph e Twitter", () => {
   for (const image of [...metadata.openGraph.images, ...metadata.twitter.images])
     assert.equal(image.url, "https://valeriobottari.dev/og/it/matchpro");
 });
+
+test("le due home dichiarano URL, lingua e titolo della propria versione", async () => {
+  const flythroughUrl = dataUrl(compile("../lib/flythrough.ts"));
+  for (const [file, url, locale] of [
+    ["../app/page.tsx", "https://valeriobottari.dev/", "en_GB"],
+    ["../app/it/page.tsx", "https://valeriobottari.dev/it", "it_IT"],
+  ]) {
+    const source = ts
+      .transpileModule(readFileSync(new URL(file, import.meta.url), "utf8"), {
+        compilerOptions: { module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React },
+      })
+      .outputText.replace(/import .*flythrough-page";/, "")
+      .replace('"@/lib/flythrough"', JSON.stringify(flythroughUrl))
+      .replace('"@/lib/page-metadata"', JSON.stringify(dataUrl(code)));
+    const { metadata } = await import(dataUrl(source));
+    assert.equal(metadata.openGraph.url, url);
+    assert.equal(metadata.alternates.canonical, url);
+    assert.equal(metadata.openGraph.locale, locale);
+    assert.equal(metadata.openGraph.title, metadata.title.absolute);
+    assert.equal(metadata.twitter.title, metadata.title.absolute);
+    assert.equal(metadata.alternates.languages["x-default"], "/");
+  }
+});

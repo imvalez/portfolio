@@ -9,6 +9,7 @@ export function pageMetadata({
   lang = "it",
   languages,
   image,
+  absoluteTitle = false,
 }: {
   title: string;
   description: string;
@@ -19,14 +20,16 @@ export function pageMetadata({
   languages?: { en: string; it: string };
   /** own 1200x630 preview image; without it the site-wide cards */
   image?: { path: string; alt: string };
+  /** the title already carries the name: no template, no suffix */
+  absoluteTitle?: boolean;
 }): Metadata {
   const url = new URL(path, siteUrl).href;
-  const socialTitle = `${title} | ${profile.name}`;
+  const socialTitle = absoluteTitle ? title : `${title} | ${profile.name}`;
   const alt = image?.alt ?? profile.name;
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: url, ...(languages ? { languages } : {}) },
+    alternates: { canonical: url, ...(languages ? { languages: { ...languages, "x-default": languages.en } } : {}) },
     openGraph: {
       title: socialTitle,
       description,

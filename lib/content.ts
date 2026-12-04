@@ -182,12 +182,12 @@ export const projects: Project[] = [
     title: "Sito Vivo",
     category: "Strumenti per attività locali",
     summary:
-      "Una pagina per un’attività locale dove il cliente vede servizi, prezzi e orari e prenota parlando con un assistente. Lo provo su un caso concreto, un barbiere, con dati di prova.",
+      "Una pagina per un’attività locale dove il cliente vede servizi, prezzi e orari e prenota parlando con un assistente. Prototipo provato su un caso concreto, un barbiere, con dati di prova.",
     why: "L’assistente risponde solo con i dati pubblicati e non prenota senza il «confermo» del cliente.",
     glance: [
       { label: "Per chi", value: "Attività locali, pilota con un barbiere" },
       { label: "Il mio ruolo", value: "Decido, provo e correggo, con strumenti AI" },
-      { label: "Stato", value: "Prototipo privato, dati di prova" },
+      { label: "Stato", value: "Prototipo fermo, dati di prova" },
       { label: "Demo", value: "Nessuna demo pubblica" },
     ],
     example: {
@@ -219,14 +219,11 @@ export const projects: Project[] = [
       "Un pilota privato con dati sintetici per verificare conversazione e prenotazione.",
     ],
     currentState:
-      "L’anteprima è privata e usa dati di prova. Il prototipo funziona. L’esperienza va semplificata. La voce non l’ho ancora provata con un microfono vero.",
-    nextSteps: [
-      "Rifinire il passaggio dalla conversazione alla prenotazione.",
-      "Verificare l’esperienza vocale e il percorso completo nel pilota.",
-    ],
+      "Il progetto è fermo. Il prototipo funziona su un’anteprima privata con dati di prova. La voce non l’ho provata con un microfono vero.",
+    nextSteps: [],
     stack: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS", "Web Speech API"],
     links: [],
-    status: "in-development",
+    status: "prototype",
     visibility: "private",
     featured: false,
     accent: "#7bd0df",
@@ -403,7 +400,7 @@ export const story = [
     period: "Oggi",
     title: "Siti, applicazioni e prototipi",
     organization: "Web, sport e attività locali",
-    body: "Porto avanti MatchPro per il calcetto, Sito Vivo per le attività locali, il coach Fitness Intelligence e un portfolio per tattoo artist.",
+    body: "Porto avanti MatchPro per il calcetto, il coach Fitness Intelligence e un portfolio per tattoo artist.",
   },
 ];
 export const resumeExperiences = [

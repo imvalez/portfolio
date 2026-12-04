@@ -260,9 +260,11 @@ html[data-fly="3d"] .fly-contact .fly-panel {
   min-width: 44px;
   min-height: 44px;
 }
-.footer-grid nav a:hover,
-.footer-end a:hover {
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .footer-grid nav a:hover,
+  .footer-end a:hover {
+    color: var(--accent);
+  }
 }
 .footer-end {
   display: flex;

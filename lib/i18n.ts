@@ -136,12 +136,12 @@ const projectsEn: Record<string, ProjectText> = {
     title: "Sito Vivo",
     category: "Tools for local businesses",
     summary:
-      "A page for a local business where the customer sees services, prices and hours and books by talking to an assistant. I'm testing it on a real case, a barber shop, with test data.",
+      "A page for a local business where the customer sees services, prices and hours and books by talking to an assistant. A prototype tested on a real case, a barber shop, with test data.",
     why: "The assistant answers only from published data and does not book without the customer's \"confirmo\".",
     glance: [
       { label: "Who it is for", value: "Local businesses, pilot with a barber" },
       { label: "My role", value: "I decide, test and fix, with AI tools" },
-      { label: "Status", value: "Private prototype, test data" },
+      { label: "Status", value: "Prototype on hold, test data" },
       { label: "Demo", value: "No public demo" },
     ],
     example: {
@@ -173,11 +173,8 @@ const projectsEn: Record<string, ProjectText> = {
       "A private pilot with synthetic data to test conversation and booking.",
     ],
     currentState:
-      "The preview is private and uses test data. The prototype works. The experience needs simplifying. I haven't tried voice with a real microphone yet.",
-    nextSteps: [
-      "Polish the step from conversation to booking.",
-      "Check the voice experience and the full flow in the pilot.",
-    ],
+      "The project is on hold. The prototype works on a private preview with test data. I never tried voice with a real microphone.",
+    nextSteps: [],
     links: [],
   },
   "fitness-intelligence": {
@@ -315,7 +312,7 @@ const storyEn: Record<string, { period?: string; title: string; organization: st
     period: "Today",
     title: "Websites, apps and prototypes",
     organization: "Web, sport and local businesses",
-    body: "I am working on MatchPro for five-a-side football, Sito Vivo for local businesses, the Fitness Intelligence coach and a portfolio for a tattoo artist.",
+    body: "I am working on MatchPro for five-a-side football, the Fitness Intelligence coach and a portfolio for a tattoo artist.",
   },
 };
 

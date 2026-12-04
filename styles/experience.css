@@ -19,9 +19,6 @@
   /* the 6 s limit: works without JavaScript too */
   animation: fly-loader-limit 0.5s ease 5.5s forwards;
 }
-.fly-loader[hidden] {
-  display: none;
-}
 @keyframes fly-loader-limit {
   to {
     opacity: 0;
@@ -35,8 +32,9 @@
   inset: 0;
   overflow: hidden;
   background: radial-gradient(circle, var(--surface-2) 0, var(--bg) 62%);
-  -webkit-mask-image: radial-gradient(circle, transparent calc(var(--iris) - 2px), #000 var(--iris));
-  mask-image: radial-gradient(circle, transparent calc(var(--iris) - 2px), #000 var(--iris));
+  /* max(): WebKit paints nothing at all through a mask whose first stop is negative, and the veil had no sky */
+  -webkit-mask-image: radial-gradient(circle, transparent max(0px, var(--iris) - 2px), #000 var(--iris));
+  mask-image: radial-gradient(circle, transparent max(0px, var(--iris) - 2px), #000 var(--iris));
 }
 .fly-loader-sky i {
   --tile: 240px;
@@ -168,7 +166,6 @@
 .fly-loader-mark .fly-loader-arc {
   stroke: var(--accent);
   stroke-width: 2;
-  transition: stroke-dashoffset 0.3s var(--ease-out);
 }
 .fly-loader.is-full .fly-loader-arc {
   stroke: var(--accent-hover);
@@ -506,9 +503,22 @@ html[data-fly-hover="poke"] .cursor .cursor-halo span::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fly-loader,
   .cursor {
     display: none;
+  }
+  /* reduced intro: the still veil, then a plain fade instead of the iris */
+  .fly-loader *,
+  .fly-loader *::before,
+  .fly-loader *::after {
+    animation: none !important;
+  }
+  .fly-loader.is-leaving {
+    --iris: 0px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .fly-loader.is-leaving::after {
+    opacity: 0;
   }
 }
 @media print {

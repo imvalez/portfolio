@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flyIsReady, onFly } from "@/lib/experience";
 
-const SEEN = "vb-loader-seen";
 const MIN_VISIBLE_MS = 900;
 const COUNT_FRAMES = 36; // 0 to 100% takes about 0.6 s
 const FULL_MS = 450; // the closed ring lights up before opening
@@ -16,18 +15,8 @@ const labels = {
   it: { line: "Preparo la ripresa", progress: "Caricamento della pagina", skip: "Salta" },
 };
 
-function shouldSkip() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
-  try {
-    return sessionStorage.getItem(SEEN) !== null;
-  } catch {
-    return false;
-  }
-}
-const noSubscribe = () => () => {};
-
-/* runs while the HTML is parsed: a returning visitor never sees the veil painted */
-const hideIfSeen = `try{if(sessionStorage.getItem("${SEEN}")!==null)document.currentScript.previousElementSibling.hidden=true}catch(e){}`;
+/* once per page load: a reload plays it again, coming back to the home from another page does not */
+let played = false;
 
 /**
  * Opening veil of the home. It is in the server HTML (no flash of the plain page) and its own
@@ -38,13 +27,13 @@ export function Loader({ lang }: { lang: "en" | "it" }) {
   const t = labels[lang];
   const ref = useRef<HTMLDivElement>(null);
   const leaveRef = useRef(() => {});
-  const skip = useSyncExternalStore(noSubscribe, shouldSkip, () => false);
   const [loaded, setLoaded] = useState(0);
-  const [phase, setPhase] = useState<"on" | "leaving" | "faded" | "done">("on");
+  const [phase, setPhase] = useState<"on" | "leaving" | "faded" | "done">(() => (played ? "done" : "on"));
 
   useEffect(() => {
     const veil = ref.current;
-    if (!veil || shouldSkip()) return;
+    if (!veil) return;
+    played = true;
     const start = performance.now();
     const previousFocus = document.activeElement as HTMLElement | null;
 
@@ -88,12 +77,7 @@ export function Loader({ lang }: { lang: "en" | "it" }) {
       }
       // already fading by CSS (late hydration): opening the iris would bring the veil back
       setPhase(elapsed() >= FADE_FROM_MS ? "faded" : "leaving");
-      doneTimer = window.setTimeout(() => {
-        try {
-          sessionStorage.setItem(SEEN, "1");
-        } catch {}
-        setPhase("done");
-      }, EXIT_MS);
+      doneTimer = window.setTimeout(() => setPhase("done"), EXIT_MS);
     };
     leaveRef.current = leave;
 
@@ -134,7 +118,7 @@ export function Loader({ lang }: { lang: "en" | "it" }) {
     };
   }, []);
 
-  if (phase === "done" || (skip && phase === "on")) return null;
+  if (phase === "done") return null;
   const percent = Math.round(loaded * 100);
 
   return (
@@ -142,7 +126,6 @@ export function Loader({ lang }: { lang: "en" | "it" }) {
       <div
         ref={ref}
         className={`fly-loader${percent === 100 ? " is-full" : ""}${phase === "leaving" ? " is-leaving" : ""}`}
-        suppressHydrationWarning
       >
         <div className="fly-loader-sky" aria-hidden="true">
           <i />
@@ -168,12 +151,6 @@ export function Loader({ lang }: { lang: "en" | "it" }) {
           {t.skip}
         </button>
       </div>
-      {/* same trick as the Next "preventing flash" guide: executable on the server, inert on the client */}
-      <script
-        type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: hideIfSeen }}
-      />
       <noscript dangerouslySetInnerHTML={{ __html: "<style>.fly-loader{display:none}</style>" }} />
     </>
   );

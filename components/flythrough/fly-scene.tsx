@@ -60,7 +60,8 @@ declare global {
 }
 
 /** Text blocks currently on screen, in viewport pixels. */
-function textBoxes(width: number, height: number): Box[] {
+function textBoxes(): Box[] {
+  const { innerWidth: width, innerHeight: height } = window;
   return [...document.querySelectorAll<HTMLElement>(TEXT_SELECTOR)]
     .map((element) => element.getBoundingClientRect())
     .filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < height && r.right > 0 && r.left < width);
@@ -172,7 +173,9 @@ type Layout = ReturnType<typeof layout>;
 
 /** Scroll → camera, plus everything the rest of the scene reads from `ride`. */
 function Rig({ rig, colors, pieces, onSlow }: { rig: Layout; colors: THREE.Color[]; pieces: number; onSlow: () => void }) {
-  const { camera, scene, size, invalidate } = useThree();
+  const camera = useThree((state) => state.camera);
+  const scene = useThree((state) => state.scene);
+  const invalidate = useThree((state) => state.invalidate);
   const stops = useRef<number[]>([]);
   const goal = useRef(0);
   const current = useRef<number | null>(null);
@@ -200,7 +203,12 @@ function Rig({ rig, colors, pieces, onSlow }: { rig: Layout; colors: THREE.Color
       });
       read();
     };
+    // outside the frame loop: measuring forces layout
+    const readTexts = () => {
+      ride.texts = textBoxes();
+    };
     const read = () => {
+      readTexts();
       goal.current = Math.min(scrollToStop(window.scrollY, stops.current), STOPS);
       const box = slot?.getBoundingClientRect();
       if (box?.width) {
@@ -221,7 +229,11 @@ function Rig({ rig, colors, pieces, onSlow }: { rig: Layout; colors: THREE.Color
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     measure();
+    // shortcut: Reveal and other animations move texts without any event, so they are re-read on a timer
+    // (up to 200ms behind); an event from whoever moves them would replace it
+    const settle = window.setInterval(readTexts, 200);
     return () => {
+      window.clearInterval(settle);
       layoutChange.disconnect();
       window.removeEventListener("scroll", read);
       window.removeEventListener("pointermove", move);
@@ -239,7 +251,8 @@ function Rig({ rig, colors, pieces, onSlow }: { rig: Layout; colors: THREE.Color
 
   useFrame((_, delta) => {
     const s = state.current;
-    const dt = Math.min(delta, 0.1);
+    // never 0: the speed divides by it
+    const dt = Math.max(Math.min(delta, 0.1), 1e-4);
     const now = current.current ?? goal.current;
     const next = now + (goal.current - now) * (1 - Math.exp(-dt * 5));
     current.current = Math.abs(goal.current - next) < 1e-4 ? goal.current : next;
@@ -249,7 +262,7 @@ function Rig({ rig, colors, pieces, onSlow }: { rig: Layout; colors: THREE.Color
     ride.pulse = Math.sin(Math.PI * (ride.stop - leg)) ** 4;
 
     const t = ride.stop / STOPS;
-    camera.position.copy(rig.path.getPoint(t));
+    rig.path.getPoint(t, camera.position);
     camera.lookAt(rig.target.getPoint(t, s.look));
     // entry: once everything is loaded the camera glides in from further back
     if (ride.ready) s.entry = Math.max(0, s.entry - dt / 2);
@@ -261,8 +274,6 @@ function Rig({ rig, colors, pieces, onSlow }: { rig: Layout; colors: THREE.Color
     camera.translateZ(back * 7);
     camera.lookAt(s.look);
     camera.updateMatrixWorld();
-
-    ride.texts = textBoxes(size.width, size.height);
 
     // accent of the stop ahead, changing half way; fog and sky take a hint of it, more in the passage
     ride.accent.copy(colors[leg]).lerp(colors[leg + 1], THREE.MathUtils.smoothstep(ride.stop - leg, 0.3, 0.7));

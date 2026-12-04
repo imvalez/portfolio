@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { setFlyHover } from "@/lib/experience";
 import { playSound } from "@/lib/sound";
 import { BALL_REST, Faded } from "./fly-actor";
@@ -176,6 +176,15 @@ export function Play({ rig, walls, accents, extras }: { rig: Rig; walls: number[
     return [g, m];
   }, []);
   const goal = useMemo(() => goalBars(extras), [extras]);
+  // passed as props, so R3F does not free them
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
+  useEffect(() => () => goal.dispose(), [goal]);
   const goalColor = useMemo(() => new THREE.Color(accents[1] ?? ORANGE), [accents]);
 
   const lights = useRef<THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>>(null);
@@ -329,7 +338,8 @@ export function Play({ rig, walls, accents, extras }: { rig: Rig; walls: number[
   useFrame(({ camera, size, viewport }, delta) => {
     const g = game.current;
     const p = g.pointer;
-    const dt = Math.min(delta, 0.1);
+    // never 0: the speed of the hand divides by it
+    const dt = Math.max(Math.min(delta, 0.1), 1e-4);
     g.time += dt;
     ride.ripple.age += dt;
     const all = caughtCount() === FIREFLIES;

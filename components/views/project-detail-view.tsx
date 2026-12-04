@@ -248,14 +248,16 @@ export function ProjectDetailView({ lang, slug }: { lang: Lang; slug: string }) 
             <h2>{t.state}</h2>
             <p>{project.currentState}</p>
           </section>
-          <section>
-            <h2>{t.next}</h2>
-            <ul>
-              {project.nextSteps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ul>
-          </section>
+          {project.nextSteps.length > 0 && (
+            <section>
+              <h2>{t.next}</h2>
+              <ul>
+                {project.nextSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </Reveal>
 

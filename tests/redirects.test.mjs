@@ -37,3 +37,15 @@ test("il vecchio esercizio scolastico resta fuori dai casi studio", async () => 
   assert.equal(rule?.destination, "/projects");
   assert.equal(rule?.permanent, true);
 });
+
+test("i vecchi slug sotto /it raggiungono le pagine italiane", async () => {
+  const rules = await config.redirects();
+  for (const [source, destination] of [
+    ["/it/projects/product-user-manager", "/it/projects"],
+    ["/it/projects/martina-cangemi", "/it/projects/portfolio-tattoo"],
+  ]) {
+    const rule = rules.find((item) => item.source === source);
+    assert.equal(rule?.destination, destination);
+    assert.equal(rule?.permanent, true);
+  }
+});

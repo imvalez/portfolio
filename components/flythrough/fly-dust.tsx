@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { HALF, ride } from "./fly-ride";
@@ -94,6 +94,14 @@ export function Dust({ count }: { count: number }) {
     });
     return [g, m];
   }, [count]);
+  // passed as props, so R3F does not free them
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
 
   const points = useRef<THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>>(null);
   useFrame(({ size, viewport }, delta) => {

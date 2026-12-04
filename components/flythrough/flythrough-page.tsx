@@ -69,7 +69,7 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      {copy.stations.map((station, index) => {
+      {copy.stations.map((station) => {
         const flow = projects.find((project) => project.slug === projectSlugs[station.id])?.howItWorks;
         return (
         <section
@@ -88,7 +88,6 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
                 width={station.image.width}
                 height={station.image.height}
                 sizes="(max-width: 900px) 100vw, 50vw"
-                priority={index === 0}
               />
               <div className="fly-thumbs">
                 {station.extras.map((screen) => (

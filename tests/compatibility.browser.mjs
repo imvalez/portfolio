@@ -37,6 +37,72 @@ test("in Safari (WebKit) il CSS si carica anche dal server locale in http", asyn
   }
 });
 
+// Share of light pixels in a screenshot: the page title is light text, the veil's sky is dark.
+async function lightShare(instance, png) {
+  const reader = await instance.newPage();
+  try {
+    return await reader.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      const { data: pixels } = context.getImageData(0, 0, canvas.width, canvas.height);
+      let light = 0;
+      for (let i = 0; i < pixels.length; i += 4) if (pixels[i] + pixels[i + 1] + pixels[i + 2] > 450) light += 1;
+      return light / (pixels.length / 4);
+    }, png.toString("base64"));
+  } finally {
+    await reader.close();
+  }
+}
+
+for (const [name, engine] of [["Safari (WebKit)", webkit], ["Chromium", chromium]]) {
+  test(`in ${name} il velo iniziale copre la pagina, torna a ogni ricarica e si salta con un gesto`, async () => {
+    const instance = await engine.launch();
+    try {
+      const page = await instance.newPage({ viewport: { width: 1440, height: 900 } });
+      const veil = page.locator(".fly-loader");
+      // the left part of the title: the ring of the veil is at the centre of the screen
+      const titleArea = async () => {
+        const box = await page.locator(".fly-name").boundingBox();
+        return { x: box.x, y: box.y, width: Math.min(box.width, 420), height: box.height };
+      };
+      await page.goto(`${base}/`, { waitUntil: "commit" });
+      await veil.waitFor();
+      // over a real network the HTML can arrive before the CSS: the title has no size yet
+      await page.waitForFunction(() => getComputedStyle(document.body).margin === "0px");
+      const covered = await page.screenshot({ clip: await titleArea() });
+      assert.equal(await veil.evaluate((node) => node.className), "fly-loader", "Il velo deve essere ancora chiuso al momento della cattura");
+      assert.ok((await lightShare(instance, covered)) < 0.02, "Il cielo del velo non è dipinto: dietro si legge il titolo della pagina");
+      await veil.waitFor({ state: "detached", timeout: 15000 });
+      assert.ok((await lightShare(instance, await page.screenshot({ clip: await titleArea() }))) > 0.05, "Finito il velo il titolo deve leggersi");
+
+      await page.reload({ waitUntil: "commit" });
+      await veil.waitFor();
+      await page.locator(".fly-loader-skip").click();
+      await veil.waitFor({ state: "detached", timeout: 6000 });
+
+      // coming back to the home from another page of the site does not replay it
+      await page.locator('.site-header a[href="/projects"]').first().click();
+      await page.waitForURL("**/projects");
+      await page.locator('.site-header a[href="/"]').first().click();
+      await page.locator(".fly-name").waitFor();
+      assert.equal(await veil.count(), 0, "Il velo non si ripete tornando alla home dal sito");
+
+      const calm = await instance.newPage({ reducedMotion: "reduce" });
+      await calm.goto(`${base}/`, { waitUntil: "commit" });
+      await calm.locator(".fly-loader").waitFor({ state: "visible" });
+      await calm.locator(".fly-loader").waitFor({ state: "detached", timeout: 15000 });
+    } finally {
+      await instance.close();
+    }
+  });
+}
+
 test("nessuna pagina pubblica mostra il numero di telefono", async () => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   try {
@@ -168,7 +234,7 @@ test("in nessun punto dello scorrimento uno schermo 3D, il personaggio o un ogge
 });
 
 test("ogni pagina progetto ha titolo, progetto successivo, nessuno scorrimento orizzontale a 393 px; nell'elenco un solo Tab per scheda", async () => {
-  const slugs = ["hrm-gestionale", "matchpro", "fitness-intelligence", "sito-vivo", "portfolio-tattoo"];
+  const slugs = ["hrm-gestionale", "matchpro", "fitness-intelligence", "portfolio-tattoo", "sito-vivo"];
   const page = await browser.newPage({ viewport: { width: 393, height: 852 } });
   try {
     for (const prefix of ["", "/it"]) {

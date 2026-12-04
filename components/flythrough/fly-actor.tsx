@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useFrame, useLoader, type ThreeElements } from "@react-three/fiber";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { playSound } from "@/lib/sound";
 import { BALL_CYCLE, ballAt, gazePitch, gazeYaw } from "./fly-actor-moves";
 import { hopHeight, play, score, spinAngle } from "./fly-play-state";
@@ -127,6 +127,12 @@ function rigUp(human: { scene: THREE.Object3D; animations: THREE.AnimationClip[]
 export function Faded({ box, report, children, ...props }: ThreeElements["group"] & { box: THREE.Box3; report: string }) {
   const group = useRef<THREE.Group>(null);
   const opacity = useRef(1);
+  // collected once, again only after a render (the children may have changed); `written` is the opacity they hold
+  const materials = useRef<THREE.Material[] | null>(null);
+  const written = useRef(1);
+  useLayoutEffect(() => {
+    materials.current = null;
+  });
   useFrame(({ camera, size }, delta) => {
     if (!group.current) return;
     const rect = projectedBox(group.current, box, camera, size.width, size.height);
@@ -134,12 +140,20 @@ export function Faded({ box, report, children, ...props }: ThreeElements["group"
     const slot = report === "actor" && ride.stop > STOPS - 0.05;
     const covered = ride.texts.some((text) => overlaps(rect, text) && !(slot && text.top <= 0 && text.right - text.left > size.width - 20));
     opacity.current = fadeStep(opacity.current, covered, delta);
-    group.current.traverse((object) => {
-      const material = (object as THREE.Mesh).material as THREE.Material | undefined;
-      if (!material) return;
-      material.userData.full ??= material.opacity;
-      material.opacity = material.userData.full * opacity.current;
-    });
+    const fresh = !materials.current;
+    if (!materials.current) {
+      const found: THREE.Material[] = (materials.current = []);
+      group.current.traverse((object) => {
+        const material = (object as THREE.Mesh).material as THREE.Material | undefined;
+        if (!material) return;
+        material.userData.full ??= material.opacity;
+        found.push(material);
+      });
+    }
+    if (fresh || written.current !== opacity.current) {
+      written.current = opacity.current;
+      materials.current.forEach((material) => (material.opacity = material.userData.full * opacity.current));
+    }
     // fly-play: where the visitor can touch it
     const target = (play.targets[report] ??= { rect, opacity: 0 });
     target.rect = rect;
@@ -176,6 +190,7 @@ export function Companion({ accents, extras }: { accents: string[]; extras: bool
     ride.mounted += 3;
     return () => {
       rig.mixer.stopAllAction();
+      rig.mixer.uncacheRoot(human.scene);
       rigged.current = null;
       ride.mounted -= 3;
     };
@@ -202,7 +217,8 @@ export function Companion({ accents, extras }: { accents: string[]; extras: bool
     const s = state.current;
     if (!group || !rigged.current || spots.length <= STOPS) return;
     const { mixer, actions, names, look, wrist, body } = rigged.current;
-    const dt = Math.min(delta, 0.1);
+    // never 0: the pace divides by it
+    const dt = Math.max(Math.min(delta, 0.1), 1e-4);
     s.clock += dt;
 
     // between two stops: he leaves at once and arrives gently, ahead of the camera
@@ -350,13 +366,14 @@ export function Companion({ accents, extras }: { accents: string[]; extras: bool
     const off = yaw - group.rotation.y;
     group.rotation.y += Math.atan2(Math.sin(off), Math.cos(off)) * (1 - Math.exp(-dt * 6));
 
-    booths.current.forEach((booth, index) => {
+    for (let index = 0; index < booths.current.length; index++) {
+      const booth = booths.current[index];
       const spot = spots[index + 1];
-      if (!booth) return;
+      if (!booth) continue;
       booth.position.copy(spot.pos);
       booth.rotation.y = spot.yaw;
       booth.scale.setScalar(spot.scale);
-    });
+    }
     // the ball flies off at the contact frame of the kick and rolls back for the next one
     // (fly-play: in the visitor's hands and after a throw the ball goes where the game says)
     if (cycling) {

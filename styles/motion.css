@@ -96,7 +96,7 @@
     border-radius: 10px;
     transition: transform 220ms var(--ease-out);
   }
-  .fly-thumbs a:is(:focus-visible, :active) {
+  .fly-thumbs a:active {
     position: relative;
     z-index: 1;
     transform: translateY(-4px) scale(1.05);
@@ -105,10 +105,10 @@
   .arrow-icon {
     transition: translate 200ms var(--ease-out), transform 200ms var(--ease-out);
   }
-  a:is(:focus-visible, :active) .arrow-icon {
+  a:active .arrow-icon {
     translate: 4px 0;
   }
-  a:is(:focus-visible, :active) .arrow-icon--diagonal {
+  a:active .arrow-icon--diagonal {
     translate: 3px -3px;
   }
 }

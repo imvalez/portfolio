@@ -13,6 +13,8 @@
 .journey-coordinate { position: absolute; top: 22px; left: 24px; font-size: 10px; letter-spacing: .12em; color: var(--quiet); }
 .journey-camera { position: absolute; width: 300px; height: 300px; left: calc(50% - 150px); top: calc(50% - 150px); transform: rotateX(-12deg) rotateY(-24deg); transform-style: preserve-3d; transition: transform 160ms var(--ease-out); pointer-events: none; }
 .journey-object { position: absolute; inset: 0; transform-style: preserve-3d; opacity: 0; visibility: hidden; transform: translate3d(0, 30px, -50px) rotateY(20deg); transition: opacity 240ms ease, transform 500ms var(--ease-out), visibility 240ms; }
+/* the hidden objects do not run their idle loops */
+.journey-object:not([data-visible="true"]) * { animation-play-state: paused; }
 .journey-object[data-visible="true"] { opacity: 1; visibility: visible; transform: translate3d(0, 0, 0) rotateY(0); }
 .artifact { position: absolute; inset: 0; transform-style: preserve-3d; }
 .artifact-number { position: absolute; left: -6px; bottom: 6px; font-family: var(--font-heading), sans-serif; font-size: 100px; line-height: 1; font-weight: 600; letter-spacing: -.1em; color: color-mix(in srgb, var(--structure) 9%, transparent); transform: translateZ(-70px); }
