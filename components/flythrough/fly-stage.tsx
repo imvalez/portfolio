@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { ArtifactErrorGate, useWebGLSupport } from "@/components/project-artifact-3d";
+import { ArtifactErrorGate, supportsWebGL, useWebGLSupport } from "@/components/project-artifact-3d";
+import { emitFly, flyIsReady } from "@/lib/experience";
 import type { FlyScreen } from "@/components/flythrough/fly-scene";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -41,10 +42,18 @@ export function FlyStage({ screens }: { screens: FlyScreen[] }) {
     if (!on) return;
     const root = document.documentElement;
     root.dataset.fly = "3d";
+    // the 3D layout is taller than the plain page: a direct link to a section must land on it again
+    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     return () => {
       delete root.dataset.fly;
     };
   }, [on]);
+
+  // No 3D at all: tell the page at once, nothing will load. The real values are read here
+  // because the first pass after hydration still carries the server's "off".
+  useEffect(() => {
+    if (!flyIsReady() && (failed || readMotionPreference() || !supportsWebGL())) emitFly("fly:ready", null);
+  }, [failed, reduceMotion, webgl]);
 
   if (!on) return null;
   return (

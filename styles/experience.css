@@ -1,0 +1,519 @@
+/* v4 shell: opening veil, sound button, pointer halo. */
+
+/* ---- loader ---- */
+/* radius of the iris: registered so it can be animated; the sky mask and the rim share it */
+@property --iris {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.fly-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  /* the 6 s limit: works without JavaScript too */
+  animation: fly-loader-limit 0.5s ease 5.5s forwards;
+}
+.fly-loader[hidden] {
+  display: none;
+}
+@keyframes fly-loader-limit {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* sky: background and drifting dust, with the hole cut in it */
+.fly-loader-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle, var(--surface-2) 0, var(--bg) 62%);
+  -webkit-mask-image: radial-gradient(circle, transparent calc(var(--iris) - 2px), #000 var(--iris));
+  mask-image: radial-gradient(circle, transparent calc(var(--iris) - 2px), #000 var(--iris));
+}
+.fly-loader-sky i {
+  --tile: 240px;
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--tile));
+  background-image:
+    radial-gradient(circle at 18% 24%, color-mix(in srgb, var(--ink) 60%, transparent) 0 1px, transparent 2px),
+    radial-gradient(circle at 71% 63%, color-mix(in srgb, var(--accent) 60%, transparent) 0 1.2px, transparent 2.5px),
+    radial-gradient(circle at 44% 86%, color-mix(in srgb, var(--structure) 53%, transparent) 0 1px, transparent 2px);
+  background-size: var(--tile) var(--tile);
+  /* one tile up, then repeats without a seam */
+  animation: fly-loader-dust 14s linear infinite;
+}
+.fly-loader-sky i:nth-child(2) {
+  --tile: 170px;
+  background-position: 60px 40px;
+  opacity: 0.6;
+  animation-duration: 17s;
+}
+.fly-loader-sky i:nth-child(3) {
+  --tile: 380px;
+  background-position: 130px 210px;
+  animation-duration: 12s;
+}
+@keyframes fly-loader-dust {
+  to {
+    transform: translateY(calc(-1 * var(--tile)));
+  }
+}
+
+/* the orange rim of the portal, riding the edge of the hole */
+.fly-loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    transparent calc(var(--iris) - 14px),
+    color-mix(in srgb, var(--accent) 33%, transparent) calc(var(--iris) - 3px),
+    var(--accent) var(--iris),
+    color-mix(in srgb, var(--accent) 25%, transparent) calc(var(--iris) + 8px),
+    transparent calc(var(--iris) + 36px)
+  );
+}
+.fly-loader.is-leaving {
+  --iris: calc(75vmax + 40px);
+  animation: none;
+  pointer-events: none;
+  transition: --iris 0.85s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.fly-loader.is-leaving::after {
+  opacity: 1;
+}
+.fly-loader > :not(.fly-loader-sky) {
+  transition:
+    opacity 0.2s ease,
+    transform 0.4s var(--ease-out);
+}
+.fly-loader.is-leaving > :not(.fly-loader-sky) {
+  opacity: 0;
+}
+
+/* the ring sits at the exact centre: the iris opens from there */
+.fly-loader-mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+}
+.fly-loader.is-leaving .fly-loader-mark {
+  transform: scale(1.5);
+}
+.fly-loader-mark::before,
+.fly-loader-mark::after {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 28%, color-mix(in srgb, var(--accent) 20%, transparent) 40%, transparent 68%);
+  animation: fly-loader-pulse 2.4s ease-in-out infinite alternate;
+}
+/* second glow, only for the burst at 100% */
+.fly-loader-mark::after {
+  background: radial-gradient(circle, transparent 30%, color-mix(in srgb, var(--accent) 67%, transparent) 40%, transparent 62%);
+  opacity: 0;
+  animation: none;
+}
+.fly-loader.is-full .fly-loader-mark::after {
+  animation: fly-loader-burst 0.7s var(--ease-out) both;
+}
+@keyframes fly-loader-pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes fly-loader-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.5;
+    transform: scale(1.15);
+  }
+}
+.fly-loader-mark svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+.fly-loader-mark circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.fly-loader-mark .fly-loader-arc {
+  stroke: var(--accent);
+  stroke-width: 2;
+  transition: stroke-dashoffset 0.3s var(--ease-out);
+}
+.fly-loader.is-full .fly-loader-arc {
+  stroke: var(--accent-hover);
+  stroke-width: 3.5;
+}
+.fly-loader-mark span {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  font-family: var(--font-editorial), serif;
+  font-size: 68px;
+  line-height: 1.2;
+}
+.fly-loader-mark i {
+  font-style: italic;
+  animation: fly-loader-letter 0.7s var(--ease-out) both;
+}
+.fly-loader-mark i:nth-child(2) {
+  animation-delay: 0.09s;
+}
+.fly-loader-mark i:nth-child(3) {
+  color: var(--accent);
+  animation-delay: 0.18s;
+}
+@keyframes fly-loader-letter {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+.fly-loader-percent,
+.fly-loader-line {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+}
+.fly-loader-percent {
+  top: calc(50% + 104px);
+  font-family: var(--font-mono), monospace;
+  font-size: 44px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.fly-loader-line {
+  top: calc(50% + 170px);
+  color: var(--muted);
+  font-size: 15px;
+}
+/* phones held sideways: no room for the line above the button */
+@media (max-height: 520px) {
+  .fly-loader-percent {
+    top: calc(50% + 80px);
+    font-size: 24px;
+  }
+  .fly-loader-line {
+    display: none;
+  }
+}
+.fly-loader-skip {
+  position: absolute;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  min-width: 96px;
+  min-height: 44px;
+  border: 1px solid var(--line-control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* ---- sound button ---- */
+.sound-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid var(--line-control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sound-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sound-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the text stays for screen readers where there is no room to show it */
+.sound-toggle-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (min-width: 1200px) {
+  .sound-toggle-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+.sound-control {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+/* three rising bars */
+.sound-volume {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+}
+.sound-volume i {
+  width: 4px;
+  height: 6px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.28;
+}
+.sound-volume i:nth-child(2) {
+  height: 11px;
+}
+.sound-volume i:nth-child(3) {
+  height: 16px;
+}
+.sound-volume i[data-lit] {
+  opacity: 1;
+}
+@media (max-width: 600px) {
+  .sound-control {
+    gap: 0;
+  }
+  .sound-volume {
+    min-width: 28px;
+  }
+}
+
+/* narrowest phones: no room in the row, the phone's own volume keys do the job */
+@media (max-width: 359px) {
+  .sound-volume {
+    display: none;
+  }
+}
+
+/* phones: the header row is full, the monogram alone keeps the sound button on screen */
+@media (max-width: 600px) {
+  .site-header .brand {
+    min-width: 44px;
+    gap: 0;
+    font-size: 0;
+  }
+}
+
+/* ---- custom cursor and magnetic buttons ---- */
+/* the system cursor goes only while ours is drawn (attribute set by cursor.tsx) */
+html[data-cursor],
+html[data-cursor] * {
+  cursor: none !important;
+}
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 400; /* above the loader */
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+html[data-cursor] .cursor {
+  visibility: visible;
+}
+.cursor-dot,
+.cursor-halo {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* the exact point */
+.cursor-dot i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--bg);
+  translate: -50% -50%;
+  transition:
+    width 0.12s,
+    height 0.12s,
+    background-color 0.12s;
+}
+/* the little light that chases it: a glow, plus a ring that tells the state */
+.cursor-halo span,
+.cursor-halo span::before,
+.cursor-halo span::after {
+  position: absolute;
+  border-radius: 50%;
+}
+.cursor-halo span {
+  width: 56px;
+  height: 56px;
+  translate: -50% -50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0, color-mix(in srgb, var(--accent) 9%, transparent) 45%, transparent 70%);
+  transition: scale 0.25s var(--ease-out);
+}
+.cursor-halo span::before,
+.cursor-halo span::after {
+  content: "";
+  inset: 10px;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+  transition:
+    inset 0.2s var(--ease-out),
+    opacity 0.2s;
+}
+
+/* over something to press the point opens into a ring: the label stays readable */
+.cursor:is([data-state="link"], [data-state="button"]) .cursor-dot i {
+  width: 14px;
+  height: 14px;
+  background: transparent;
+  box-shadow: none;
+  border: 1.5px solid var(--accent);
+}
+.cursor:is([data-state="link"], [data-state="button"]) .cursor-halo span {
+  scale: 1.3;
+  background: none;
+}
+.cursor:is([data-state="link"], [data-state="button"]) .cursor-halo span::before {
+  opacity: 0.45;
+}
+.cursor[data-state="button"] .cursor-halo span::before {
+  inset: 6px;
+  opacity: 0.8;
+}
+.cursor[data-state="text"] .cursor-dot i {
+  width: 2px;
+  height: 22px;
+}
+.cursor[data-state="text"] .cursor-halo span {
+  scale: 0.7;
+}
+.cursor[data-down] .cursor-dot i {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+.cursor[data-down] .cursor-halo span {
+  scale: 0.75;
+}
+.cursor[data-down] .cursor-halo span::before {
+  inset: 12px;
+  opacity: 1;
+  border-width: 3px;
+}
+
+/* 3D objects: the scene writes data-fly-hover (lib/experience.ts) */
+html[data-fly-hover] .cursor .cursor-dot i {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+}
+html[data-fly-hover] .cursor .cursor-halo span {
+  scale: 1.25;
+}
+/* can be dragged: open dashed ring */
+html[data-fly-hover="grab"] .cursor .cursor-halo span::before {
+  inset: 4px;
+  opacity: 1;
+  border: 2px dashed var(--accent);
+  background: none;
+}
+/* being dragged: closed thick ring, bigger point */
+html[data-fly-hover="grabbing"] .cursor .cursor-dot i {
+  width: 14px;
+  height: 14px;
+}
+html[data-fly-hover="grabbing"] .cursor .cursor-halo span::before {
+  inset: 12px;
+  opacity: 1;
+  border: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+/* reacts to a click: two pulsing rings */
+html[data-fly-hover="poke"] .cursor .cursor-halo span::before,
+html[data-fly-hover="poke"] .cursor .cursor-halo span::after {
+  inset: 13px;
+  opacity: 1;
+  border: 1.5px solid var(--accent);
+  background: none;
+}
+html[data-fly-hover="poke"] .cursor .cursor-halo span::after {
+  inset: 2px;
+  animation: cursor-poke 0.9s ease-in-out infinite alternate;
+}
+@keyframes cursor-poke {
+  from {
+    scale: 0.8;
+    opacity: 0.9;
+  }
+  to {
+    scale: 1.1;
+    opacity: 0.35;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 160ms var(--ease-out),
+      translate 200ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fly-loader,
+  .cursor {
+    display: none;
+  }
+}
+@media print {
+  .fly-loader,
+  .cursor {
+    display: none;
+  }
+}

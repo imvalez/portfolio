@@ -85,7 +85,7 @@
   max-width: 46rem;
 }
 .fly-card-kicker {
-  color: var(--fly-accent, var(--accent));
+  color: var(--fly-accent, var(--structure));
   font-family: var(--font-mono), monospace;
   font-size: 13px;
   letter-spacing: 0.06em;
@@ -107,7 +107,7 @@
 .fly-block h3 {
   font-size: 15px;
   letter-spacing: 0;
-  color: var(--fly-accent, var(--accent));
+  color: var(--fly-accent, var(--structure));
 }
 .fly-block p {
   margin-top: 6px;
@@ -186,7 +186,7 @@ html[data-fly="3d"] .fly-about .fly-panel {
   padding: 28px 30px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: rgb(8 13 24 / 0.86);
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
   max-width: min(29rem, 40vw);
 }
 /* compact card: it must fit one screen next to the screenshot */
@@ -221,7 +221,7 @@ html[data-fly="3d"] .fly-contact {
 html[data-fly="3d"] .fly-contact .fly-panel {
   padding: 28px 30px;
   border-radius: var(--radius);
-  background: rgb(8 13 24 / 0.72);
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
 }
 /* site footer sits above the canvas */
 html[data-fly="3d"] .site-footer {
@@ -304,7 +304,7 @@ html[data-fly="3d"] .site-footer {
 .fly-proof li::before {
   content: "✓" / "";
   margin-right: 8px;
-  color: var(--fly-accent, var(--accent));
+  color: var(--fly-accent, var(--structure));
 }
 html[data-fly="3d"] .fly-proof {
   margin-top: 12px;
@@ -313,5 +313,17 @@ html[data-fly="3d"] .fly-proof {
 @media (max-width: 900px) {
   html[data-fly="3d"] .fly-intro {
     padding-top: 5svh;
+  }
+}
+
+/* phones held sideways: the camera frames wide, so the card keeps to the left and the screenshot shows beside it */
+@media (max-width: 900px) and (orientation: landscape) {
+  html[data-fly="3d"] .fly-station,
+  html[data-fly="3d"] .fly-about {
+    padding-top: 96px;
+  }
+  html[data-fly="3d"] .fly-card,
+  html[data-fly="3d"] .fly-about .fly-panel {
+    max-width: 46%;
   }
 }

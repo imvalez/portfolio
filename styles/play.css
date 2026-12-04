@@ -1,0 +1,90 @@
+/* The playful layer: the counter of the 3D games and the small answers of the HTML pages.
+   Everything here is decoration: nothing moves with prefers-reduced-motion. */
+
+/* ---- counter of the games (3D ride only) ---- */
+.play-hud {
+  position: fixed;
+  z-index: 90;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.25s;
+}
+/* not before the scene shows, and never over a text block (the scene sets data-covered) */
+html:not([data-fly-ready]) .play-hud,
+.play-hud[data-covered] {
+  opacity: 0;
+}
+.play-count,
+.play-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+.play-chip {
+  color: var(--ink);
+  animation: play-chip 0.3s var(--ease-out) backwards;
+}
+.play-light,
+.play-fly,
+.play-spark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-hover);
+  box-shadow: 0 0 10px 2px var(--accent);
+}
+.play-hud[data-full] .play-count {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+.play-hud[data-full] .play-light {
+  animation: play-breath 1.6s ease-in-out infinite alternate;
+}
+/* a caught firefly on its way to the counter, the sparks of a small party */
+.play-fly,
+.play-spark {
+  position: fixed;
+  z-index: 120;
+  top: -4px;
+  left: -4px;
+  pointer-events: none;
+}
+@keyframes play-chip {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes play-breath {
+  to {
+    box-shadow: 0 0 16px 5px var(--accent);
+  }
+}
+@media (max-width: 900px) {
+  .play-hud {
+    top: var(--play-top, 84px);
+    right: auto;
+    bottom: auto;
+    left: 12px;
+  }
+}
+/* dragging the ball never selects text */
+html[data-fly-hover="grabbing"] {
+  -webkit-user-select: none;
+  user-select: none;
+}

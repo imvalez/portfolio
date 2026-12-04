@@ -4,35 +4,26 @@ import type { Project } from "@/lib/content";
 
 export function ProjectMedia({
   project,
+  image,
   priority = false,
+  sizes,
 }: {
   project: Project;
+  image: { src: string; alt: string; width: number; height: number };
   priority?: boolean;
+  sizes: string;
 }) {
   return (
-    <div
-      className={`project-media project-media--${project.slug}`}
-      style={{ "--project-accent": project.accent } as CSSProperties}
-    >
-      {project.cover ? (
-        <Image
-          src={project.cover.src}
-          alt={project.cover.alt}
-          width={project.cover.width}
-          height={project.cover.height}
-          priority={priority}
-          loading={priority ? "eager" : undefined}
-          sizes="(max-width: 760px) 90vw, 55vw"
-        />
-      ) : (
-        <div className="project-identity" aria-hidden="true">
-          <span className="identity-symbol">
-            {project.slug === "matchpro" ? "✳" : "pdm"}
-          </span>
-          <span>{project.title}</span>
-          <small>{project.category}</small>
-        </div>
-      )}
+    <div className="project-media" style={{ "--project-accent": project.accent } as CSSProperties}>
+      <Image
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        priority={priority}
+        loading={priority ? "eager" : undefined}
+        sizes={sizes}
+      />
     </div>
   );
 }

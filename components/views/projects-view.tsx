@@ -1,37 +1,37 @@
 import Link from "next/link";
 import { ProjectCard } from "@/components/project-card";
-import { CurrentProjects } from "@/components/current-projects";
 import { Arrow } from "@/components/arrow";
 import { profile } from "@/lib/content";
 import type { Lang } from "@/lib/flythrough";
 import { basePath, localized } from "@/lib/i18n";
+import { projectOrder } from "@/lib/project-gallery";
 
 export const projectsCopy = {
   en: {
     title: "Projects",
     description: "PDM System, MatchPro, the Fitness Intelligence coach and the other projects Valerio Bottari works on.",
-    kicker: "Work in the field",
+    kicker: "Valerio Bottari / Projects",
     heading: "Projects.",
-    intro: "The management app from my internship, an app for five-a-side football, a training coach built with AI agents and the other projects I am working on.",
-    github: "More experiments and training material are on GitHub.",
+    intro: "Five projects. Each page says first what the project is for and shows one example of use, then how it is built and where I am.",
+    github: "GitHub has more experiments and training material.",
     githubLink: "Visit GitHub",
-    talk: "Let's talk",
+    talk: "Write to me",
   },
   it: {
     title: "Progetti",
     description: "PDM System, MatchPro, il coach Fitness Intelligence e gli altri progetti a cui lavora Valerio Bottari.",
-    kicker: "Il lavoro sul campo",
+    kicker: "Valerio Bottari / Progetti",
     heading: "Progetti.",
-    intro: "Il gestionale del tirocinio, un’app per il calcetto, un coach di allenamento costruito con agenti AI e gli altri lavori che porto avanti.",
-    github: "Altri esperimenti e materiali di formazione sono disponibili su GitHub.",
+    intro: "Cinque progetti. Ogni pagina dice prima a cosa serve e mostra un esempio d’uso, poi come è fatto e a che punto sono.",
+    github: "Su GitHub ci sono altri esperimenti e materiali di formazione.",
     githubLink: "Visita GitHub",
-    talk: "Parliamone",
+    talk: "Scrivimi",
   },
 };
 
 export function ProjectsView({ lang }: { lang: Lang }) {
   const t = projectsCopy[lang];
-  const featured = localized(lang).projects.filter((project) => project.featured);
+  const projects = projectOrder.map((slug) => localized(lang).projects.find((project) => project.slug === slug)!);
   return (
     <>
       <div className="shell projects-page" lang={lang}>
@@ -40,12 +40,16 @@ export function ProjectsView({ lang }: { lang: Lang }) {
           <h1>{t.heading}</h1>
           <p>{t.intro}</p>
         </header>
-        <div className="featured-projects">
-          {featured.map((project, index) => (
-            <ProjectCard key={project.slug} project={project} index={index} lang={lang} />
+        <div className="project-list project-list--big">
+          {projects.slice(0, 2).map((project, index) => (
+            <ProjectCard key={project.slug} project={project} lang={lang} big priority={index === 0} />
           ))}
         </div>
-        <CurrentProjects lang={lang} />
+        <div className="project-list">
+          {projects.slice(2).map((project) => (
+            <ProjectCard key={project.slug} project={project} lang={lang} />
+          ))}
+        </div>
         <div className="github-note">
           <p>{t.github}</p>
           <a className="quiet-link" href={profile.github} target="_blank" rel="noopener noreferrer">

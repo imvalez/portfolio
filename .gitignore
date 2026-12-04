@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Local visual previews and session state
 /.superpowers/
+
+# v4 preview videos: too heavy for git, kept locally
+/docs/v4/anteprima/*.webm

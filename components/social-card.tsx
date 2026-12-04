@@ -21,7 +21,7 @@ export function SocialCard() {
           justifyContent: "space-between",
           alignItems: "center",
           fontSize: 24,
-          color: "#a4b2ca",
+          color: "#b4c1d6",
         }}
       >
         <span>{profile.domain}</span>
@@ -31,9 +31,9 @@ export function SocialCard() {
         <div style={{ fontSize: 92, lineHeight: 1, letterSpacing: -5 }}>
           {profile.name}
         </div>
-        <div style={{ fontSize: 36, color: "#a4b2ca" }}>{profile.headline}</div>
+        <div style={{ fontSize: 36, color: "#b4c1d6" }}>{profile.headline}</div>
       </div>
-      <div style={{ display: "flex", fontSize: 22, color: "#9bc0ff" }}>
+      <div style={{ display: "flex", fontSize: 22, color: "#9aaac3" }}>
         Progetti · Percorso · Contatti
       </div>
     </div>

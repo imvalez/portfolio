@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/projects/${slug}`,
     type: "article",
     lang: "en",
+    image: { path: `/og/en/${slug}`, alt: `${project.title}: ${project.category}` },
     languages: { en: `/projects/${slug}`, it: `/it/projects/${slug}` },
   });
 }

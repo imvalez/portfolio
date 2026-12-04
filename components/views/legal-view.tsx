@@ -12,7 +12,7 @@ const copy: Record<Page, Record<Lang, { title: string; description: string; upda
     it: {
       title: "Privacy",
       description: "Informazioni sul trattamento dei dati di questo sito.",
-      updated: "Ultimo aggiornamento: 2026-12-01",
+      updated: "Ultimo aggiornamento: 1 dicembre 2026",
       sections: [
         {
           title: "Titolare del trattamento",
@@ -43,7 +43,7 @@ const copy: Record<Page, Record<Lang, { title: string; description: string; upda
     en: {
       title: "Privacy",
       description: "How this site handles personal data.",
-      updated: "Last updated: 2026-12-01",
+      updated: "Last updated: 1 December 2026",
       sections: [
         {
           title: "Data controller",
@@ -76,7 +76,7 @@ const copy: Record<Page, Record<Lang, { title: string; description: string; upda
     it: {
       title: "Cookie",
       description: "Informazioni sui cookie e sui servizi utilizzati da valeriobottari.dev.",
-      updated: "Ultimo aggiornamento: 2026-12-01",
+      updated: "Ultimo aggiornamento: 1 dicembre 2026",
       sections: [
         {
           title: "Cookie utilizzati",
@@ -99,7 +99,7 @@ const copy: Record<Page, Record<Lang, { title: string; description: string; upda
     en: {
       title: "Cookies",
       description: "Cookies and services used by valeriobottari.dev.",
-      updated: "Last updated: 2026-12-01",
+      updated: "Last updated: 1 December 2026",
       sections: [
         {
           title: "Cookies in use",

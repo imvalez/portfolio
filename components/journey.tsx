@@ -6,8 +6,8 @@ import { JourneyModel } from "@/components/journey-model";
 type Chapter = { id: string; period: string; title: string; organization: string; body: string };
 
 const labels = {
-  en: { archive: "VB / PERSONAL ARCHIVE", pointer: "Move the pointer ↗", nav: "Steps of the path", scroll: "Six steps. Scroll to go through them." },
-  it: { archive: "VB / ARCHIVIO PERSONALE", pointer: "Muovi il puntatore ↗", nav: "Le tappe del percorso", scroll: "Sei tappe. Scorri per attraversarle." },
+  en: { archive: "VB / PERSONAL ARCHIVE", pointer: "Move the pointer ↗", nav: "Steps of the path", scroll: "Six steps. Scroll." },
+  it: { archive: "VB / ARCHIVIO PERSONALE", pointer: "Muovi il puntatore ↗", nav: "Le tappe del percorso", scroll: "Sei tappe. Scorri." },
 };
 
 export function Journey({ chapters, id = "journey", headingLevel = 3, lang = "it" }: { chapters: Chapter[]; id?: string; headingLevel?: 2 | 3; lang?: "en" | "it" }) {
@@ -28,7 +28,7 @@ export function Journey({ chapters, id = "journey", headingLevel = 3, lang = "it
     let frame = 0;
     const update = () => {
       frame = 0;
-      const target = compact.matches && window.innerHeight > 650 ? 420 : window.innerHeight * 0.46;
+      const target = compact.matches && window.innerHeight > 700 ? 420 : window.innerHeight * 0.46;
       let nearest = sections[0];
       let distance = Infinity;
       for (const section of sections) {

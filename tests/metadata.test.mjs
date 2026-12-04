@@ -39,3 +39,14 @@ test("canonical e URL social identificano la stessa pagina", () => {
       assert.match(image.url, /^https:\/\/valeriobottari\.dev\//);
   }
 });
+
+test("una pagina con immagine propria la usa per Open Graph e Twitter", () => {
+  const metadata = pageMetadata({
+    title: "MatchPro",
+    description: "Descrizione.",
+    path: "/it/projects/matchpro",
+    image: { path: "/og/it/matchpro", alt: "MatchPro" },
+  });
+  for (const image of [...metadata.openGraph.images, ...metadata.twitter.images])
+    assert.equal(image.url, "https://valeriobottari.dev/og/it/matchpro");
+});

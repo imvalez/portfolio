@@ -9,7 +9,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
   "object-src 'none'",
-  "connect-src 'self'",
+  // blob: three.js fetches the textures packed inside a .glb through blob URLs
+  "connect-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

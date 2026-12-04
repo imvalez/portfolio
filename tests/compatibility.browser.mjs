@@ -111,6 +111,7 @@ test("la home 3D monta la scena, e con movimento ridotto resta la pagina semplic
     await page.waitForTimeout(400);
     assert.equal(await page.locator(".fly-stage").count(), 0, "Con movimento ridotto nessun canvas");
     assert.equal(await page.locator("html").getAttribute("data-fly"), null);
+    assert.equal(await page.locator("html").getAttribute("data-fly-ready"), "", "Senza 3D la pagina è subito pronta (fly:ready)");
     assert.equal(await page.locator(".fly-figure").first().isVisible(), true, "Senza 3D restano gli screenshot");
     assert.equal(await page.locator(".fly").getAttribute("lang"), "it");
     assert.match(await page.locator("#pdm h2").textContent(), /gestionale/);
@@ -120,7 +121,7 @@ test("la home 3D monta la scena, e con movimento ridotto resta la pagina semplic
   }
 });
 
-test("in nessun punto dello scorrimento uno schermo 3D copre un testo leggibile", async () => {
+test("in nessun punto dello scorrimento uno schermo 3D, il personaggio o un oggetto dei giochi copre un testo leggibile", async () => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport, isMobile: viewport.width < 500, hasTouch: viewport.width < 500 });
     try {
@@ -128,7 +129,7 @@ test("in nessun punto dello scorrimento uno schermo 3D copre un testo leggibile"
       const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
       if (!webgl) continue;
       await page.locator('html[data-fly="3d"] .fly-stage canvas').waitFor({ timeout: 10000 });
-      await page.waitForFunction(() => (window.__flyPanels ?? []).filter(Boolean).length === 9, null, { timeout: 10000 });
+      await page.waitForFunction(() => (window.__flyPanels ?? []).filter(Boolean).length === 9 && window.__flyActor && window.__flyPlay && window.__flyProps?.ball, null, { timeout: 10000 });
       const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       for (let i = 0; i < 10; i++) {
         const top = Math.round((max * i) / 9);
@@ -138,16 +139,50 @@ test("in nessun punto dello scorrimento uno schermo 3D copre un testo leggibile"
           const texts = [...document.querySelectorAll("[data-fly-text], .site-header")]
             .map((element) => element.getBoundingClientRect())
             .filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight);
+          const slot = document.querySelector("[data-fly-actor-slot]").getBoundingClientRect();
+          const inSlot = slot.top < innerHeight;
+          const header = document.querySelector(".site-header").getBoundingClientRect();
           const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-          return window.__flyPanels
-            .map((panel, index) => ({ index, ...panel }))
-            .filter((panel) => panel.opacity > 0.15 && texts.some((text) => overlaps(panel.rect, text)))
-            .map((panel) => `schermo ${panel.index} opacità ${panel.opacity.toFixed(2)}`);
+          // a firefly counts when it can be caught (radius 0 otherwise): its centre is never on a text
+          const lights = window.__flyPlay.fireflies;
+          const fireflies = Array.from({ length: lights.length / 3 }, (_, i) => {
+            const [x, y, radius] = lights.slice(i * 3, i * 3 + 3);
+            return { name: `lucciola ${i}`, opacity: radius > 0 ? 1 : 0, rect: { left: x, right: x, top: y, bottom: y } };
+          });
+          return [
+            ...window.__flyPanels.map((panel, index) => ({ name: `schermo ${index}`, ...panel })),
+            { name: "personaggio", ...window.__flyActor },
+            ...Object.entries(window.__flyProps).map(([name, prop]) => ({ name, ...prop })),
+            ...fireflies,
+          ]
+            // in the contact slot he scrolls with the page and passes behind the opaque header, unfaded
+            .filter((panel) => panel.opacity > 0.15 && texts.some((text) => overlaps(panel.rect, text) && !(panel.name === "personaggio" && text.top === header.top && text.height === header.height && inSlot)))
+            .map((panel) => `${panel.name} opacità ${panel.opacity.toFixed(2)}`);
         });
         assert.deepEqual(problems, [], `${viewport.width}px, scroll ${top}: ${problems.join(", ")}`);
       }
     } finally {
       await page.close();
     }
+  }
+});
+
+test("ogni pagina progetto ha titolo, progetto successivo, nessuno scorrimento orizzontale a 393 px; nell'elenco un solo Tab per scheda", async () => {
+  const slugs = ["hrm-gestionale", "matchpro", "fitness-intelligence", "sito-vivo", "portfolio-tattoo"];
+  const page = await browser.newPage({ viewport: { width: 393, height: 852 } });
+  try {
+    for (const prefix of ["", "/it"]) {
+      for (const slug of slugs) {
+        await page.goto(`${base}${prefix}/projects/${slug}`);
+        assert.equal(await page.locator("h1").count(), 1, `${prefix}/${slug}: h1`);
+        assert.equal(await page.locator("article h2 a.card-link").count(), 1, `${prefix}/${slug}: progetto successivo`);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${prefix}/${slug}: scorrimento orizzontale`);
+      }
+      await page.goto(`${base}${prefix}/projects`);
+      assert.equal(await page.locator(".project-card").count(), 5);
+      assert.equal(await page.locator(".project-card a[href]").count(), 5, `${prefix}/projects: un solo link per scheda`);
+    }
+  } finally {
+    await page.close();
   }
 });

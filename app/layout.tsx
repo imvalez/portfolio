@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "@/styles/experience.css";
+import { Cursor } from "@/components/experience/cursor";
+import { Micro } from "@/components/experience/micro";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ScrollProgress } from "@/components/scroll-progress";
@@ -142,10 +145,9 @@ export default function RootLayout({
       <body
         className={`${heading.variable} ${body.variable} ${mono.variable} ${editorial.variable}`}
       >
-        <a className="skip-link" href="#main-content">
-          Skip to main content
-        </a>
         <ScrollProgress />
+        <Cursor />
+        <Micro />
         <SiteHeader />
         <main className="page-fade" id="main-content">
           {children}

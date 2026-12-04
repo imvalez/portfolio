@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/arrow";
+import { ClosingContact } from "@/components/flythrough/closing-contact";
+import { Loader } from "@/components/experience/loader";
 import { FlyStage } from "@/components/flythrough/fly-stage";
 import { flythrough, type Lang } from "@/lib/flythrough";
+import { Reveal } from "@/components/reveal";
 import { HowItWorks } from "@/components/how-it-works";
-import { basePath, localized } from "@/lib/i18n";
-import { profile } from "@/lib/content";
+import { localized } from "@/lib/i18n";
 
 /* station id -> project slug, for the "how it works" steps kept with the project copy */
 const projectSlugs: Record<string, string> = { pdm: "hrm-gestionale", matchpro: "matchpro", coach: "fitness-intelligence" };
@@ -24,12 +26,14 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
 
   return (
     <div className="fly" lang={lang}>
+      <Loader lang={lang} />
       <FlyStage
         screens={copy.stations.map((s) => ({ src: s.texture, accent: s.accent, extras: s.extras.map((x) => x.texture) }))}
       />
 
       <section className="fly-section fly-intro" data-fly-stop aria-labelledby="fly-title">
         <div className="shell fly-intro-inner">
+          <Reveal>
           <p className="fly-kicker" data-fly-text>
             <span className="status-dot" />
             {intro.kicker}
@@ -61,6 +65,7 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
             {intro.hint} ↓
           </p>
           <p className="fly-fallback-note">{copy.fallbackNote}</p>
+          </Reveal>
         </div>
       </section>
 
@@ -94,6 +99,7 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
               </div>
             </figure>
             <article className="fly-card" data-fly-text>
+              <Reveal>
               <p className="fly-card-kicker">{station.kicker}</p>
               <h2 id={`${station.id}-title`}>{station.title}</h2>
               <p className="fly-card-lead">{station.lead}</p>
@@ -134,6 +140,7 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
                   ),
                 )}
               </div>
+              </Reveal>
             </article>
           </div>
         </section>
@@ -143,50 +150,24 @@ export function FlythroughPage({ lang }: { lang: Lang }) {
       <section className="fly-section fly-about" data-fly-stop aria-labelledby="about-title">
         <div className="shell">
           <div className="fly-panel" data-fly-text>
-          <p className="fly-card-kicker">{about.kicker}</p>
-          <h2 id="about-title">{about.title}</h2>
-          {about.paragraphs.map((text) => (
-            <p key={text} className="fly-card-lead">
-              {text}
-            </p>
-          ))}
+            <Reveal>
+              <p className="fly-card-kicker">{about.kicker}</p>
+              <h2 id="about-title">{about.title}</h2>
+              <p className="fly-card-lead">{about.lead}</p>
+              {about.items.map((item) => (
+                <div className="closing-row" key={item.label}>
+                  <h3>{item.label}</h3>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+              <p className="fly-card-lead">{about.closing}</p>
+            </Reveal>
           </div>
         </div>
       </section>
 
       <section className="fly-section fly-contact" id="contact-now" data-fly-stop aria-labelledby="contact-title">
-        <div className="shell">
-          <div className="fly-panel" data-fly-text>
-          <p className="fly-card-kicker">{contact.kicker}</p>
-          <h2 id="contact-title">{contact.title}</h2>
-          <p className="fly-card-lead">{contact.text}</p>
-          <div className="fly-actions">
-            <a className="btn btn-primary" href={`mailto:${profile.email}`}>
-              {contact.email}
-              <Arrow diagonal />
-            </a>
-            <a className="btn btn-secondary" href={cvHref} download>
-              {copy.cvDownload}
-            </a>
-            <Link className="quiet-link" href={`${basePath(lang)}/resume`}>
-              {contact.cv}
-              <Arrow />
-            </Link>
-            <Link className="quiet-link" href={`${basePath(lang)}/projects`}>
-              {contact.projects}
-              <Arrow />
-            </Link>
-            <a className="quiet-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn
-              <Arrow diagonal />
-            </a>
-            <a className="quiet-link" href={profile.github} target="_blank" rel="noopener noreferrer">
-              GitHub
-              <Arrow diagonal />
-            </a>
-          </div>
-          </div>
-        </div>
+        <ClosingContact lang={lang} contact={contact} cvHref={cvHref} cvLabel={copy.cvDownload} />
       </section>
     </div>
   );

@@ -1,20 +1,29 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { pageLang } from "@/lib/lang-path";
+
+const copy = {
+  en: { kicker: "Page not found", title: "Nothing to see here.", body: "Head back home, or go look at the projects.", home: "Back to home", projects: "Explore the projects", base: "" },
+  it: { kicker: "Pagina non trovata", title: "Qui non c’è niente.", body: "Torna alla home o guarda i progetti.", home: "Torna alla home", projects: "Guarda i progetti", base: "/it" },
+};
 
 export default function NotFound() {
+  const lang = pageLang(usePathname());
+  const t = copy[lang];
   return (
-    <section className="section shell" aria-labelledby="not-found-title">
+    <section className="section shell" lang={lang} aria-labelledby="not-found-title">
       <div className="card legal">
-        <p className="section-kicker">Page not found</p>
-        <h1 id="not-found-title">This page does not exist.</h1>
-        <p>
-          You can go back to the home page or explore the projects.
-        </p>
+        <p className="section-kicker">{t.kicker}</p>
+        <h1 id="not-found-title">{t.title}</h1>
+        <p>{t.body}</p>
         <div className="hero-actions">
-          <Link className="btn btn-primary" href="/">
-            Back to home
+          <Link className="btn btn-primary" href={t.base || "/"}>
+            {t.home}
           </Link>
-          <Link className="btn btn-secondary" href="/projects">
-            Explore the projects
+          <Link className="btn btn-secondary" href={`${t.base}/projects`}>
+            {t.projects}
           </Link>
         </div>
       </div>
