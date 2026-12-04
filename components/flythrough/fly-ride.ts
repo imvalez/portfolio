@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { emitFly } from "@/lib/experience";
+import { OPENING, emitFly, openingShare } from "@/lib/experience";
 
 /* State of the ride shared by the pieces of the scene. The Rig writes it once per
    frame; the dust, the companion and the scenery read it. It stays out of React on
@@ -53,11 +53,10 @@ export const ride = {
 
 export const overlaps = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-/* Every loader of the scene reports here. The total is known up front (nine screens,
-   three models), so the share never jumps back when a late request starts. */
-const ASSETS = 12;
+/* Every loader of the scene reports here: nine screens, three models. */
 export const manager = new THREE.LoadingManager();
-manager.onProgress = (_url, loaded, total) => emitFly("fly:progress", { loaded: Math.min(loaded / Math.max(total, ASSETS), 1) });
+manager.onProgress = (_url, loaded) => 
+  emitFly("fly:progress", { loaded: openingShare(OPENING.page + OPENING.code + Math.min(loaded, OPENING.files)) });
 export const withManager = (loader: THREE.Loader) => {
   loader.manager = manager;
 };

@@ -19,8 +19,19 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
+  // English pages have no prefix: their files live in app/[lang], which needs one
+  async rewrites() {
+    return {
+      // Before files: later on Vercel has already turned the client requests for "/" into "/index.rsc", which has no match
+      beforeFiles: [{ source: "/", destination: "/en" }],
+      afterFiles: [{ source: "/:path((?!(?:it|en|og|_next)(?:/|$)).+)", destination: "/en/:path" }],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path*", destination: "/:path*", permanent: true },
       { source: "/progetti", destination: "/it/projects", permanent: true },
       { source: "/progetti/pdm-system", destination: "/it/projects/hrm-gestionale", permanent: true },
       { source: "/progetti/:slug", destination: "/it/projects/:slug", permanent: true },

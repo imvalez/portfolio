@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 
-const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
+const { chromium, webkit, devices } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const browser = await chromium.launch({ headless: true });
 const base = process.env.PORTFOLIO_BASE_URL || "http://127.0.0.1:3001";
 after(() => browser.close());
@@ -252,3 +252,70 @@ test("ogni pagina progetto ha titolo, progetto successivo, nessuno scorrimento o
     await page.close();
   }
 });
+
+test("la lingua è giusta già dal server e il cambio lingua non ricarica la pagina", async () => {
+  for (const [path, lang] of [["/", "en"], ["/it", "it"], ["/projects/matchpro", "en"], ["/it/resume", "it"]]) {
+    const html = await (await fetch(base + path)).text();
+    assert.match(html, new RegExp(`<html lang="${lang}"`), path);
+  }
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  await page.goto(`${base}/projects`);
+  await page.evaluate(() => scrollTo({ top: 600, behavior: "instant" }));
+  await page.evaluate(() => (window.sameDocument = true));
+  // a real click would make Playwright scroll to the link first
+  await page.locator('.header-nav a[hreflang="it"]').evaluate((link) => link.click());
+  await page.waitForURL(`${base}/it/projects`);
+  await page.locator('html[lang="it"]').waitFor();
+  assert.equal(await page.evaluate(() => window.sameDocument), true, "La pagina si è ricaricata");
+  assert.ok((await page.evaluate(() => scrollY)) > 300, "Il cambio lingua riporta in cima");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+for (const [name, engine, options] of [
+  ["desktop (Chromium)", chromium, { viewport: { width: 1440, height: 900 } }],
+  ["iPhone (WebKit)", webkit, devices["iPhone 15"]],
+]) {
+  test(`seguendo i link nessuna pagina si ricarica e nessuna richiesta _rsc fallisce: ${name}`, { timeout: 180000 }, async () => {
+    const instance = await engine.launch();
+    try {
+      const page = await (await instance.newContext(options)).newPage();
+      const problems = [];
+      page.on("pageerror", (error) => problems.push(error.message));
+      page.on("response", (response) => {
+        if (!response.url().includes("_rsc=")) return;
+        const type = response.headers()["content-type"];
+        // An HTML answer is not an error for the browser, but Next reloads the whole page
+        if (!response.ok() || !type?.startsWith("text/x-component")) problems.push(`${response.status()} ${type} ${response.url()}`);
+      });
+      const follow = async (href) => {
+        // el.click(): the route is under test, not the position of each link
+        await page.locator(`a[href="${href}"]`).first().evaluate((link) => link.click());
+        await page.waitForURL(`${base}${href}`);
+        await page.waitForTimeout(500); // prefetches of the new page
+        assert.equal(await page.evaluate(() => window.sameDocument), true, `La pagina si è ricaricata andando a ${href}`);
+      };
+      await page.goto(`${base}/`, { waitUntil: "networkidle" });
+      await page.evaluate(() => (window.sameDocument = true));
+      for (const lang of ["", "/it"]) {
+        if (lang) await follow("/it");
+        await follow(`${lang}/projects`);
+        const cards = await page.locator("a.card-link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+        assert.ok(cards.length >= 5, "Schede dei progetti non trovate");
+        for (const card of cards) {
+          await follow(card);
+          await follow(`${lang}/projects`);
+        }
+        for (const path of ["/resume", "/privacy", "/cookie-policy"]) await follow(lang + path);
+        await follow(lang || "/");
+      }
+      await follow("/");
+      assert.deepEqual(problems, []);
+    } finally {
+      await instance.close();
+    }
+  });
+}

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
-import { profile, siteUrl } from "@/lib/content";
 import { ProjectMedia } from "@/components/project-media";
 import { ProjectCard } from "@/components/project-card";
 import { Arrow } from "@/components/arrow";
@@ -76,16 +75,6 @@ export function ProjectDetailView({ lang, slug }: { lang: Lang; slug: string }) 
   const front = project.cover && phones ? shots[0] : null;
   const nextSlug = projectOrder[(projectOrder.indexOf(slug) + 1) % projectOrder.length];
   const next = projects.find((item) => item.slug === nextSlug)!;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: project.title,
-    description: project.summary,
-    url: `${siteUrl}${base}/projects/${project.slug}`,
-    inLanguage: lang,
-    author: { "@type": "Person", name: profile.name },
-  };
-
   return (
     <article
       className="project-detail shell"
@@ -281,12 +270,6 @@ export function ProjectDetailView({ lang, slug }: { lang: Lang; slug: string }) 
           </Link>
         </div>
       </div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
     </article>
   );
 }

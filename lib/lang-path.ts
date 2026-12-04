@@ -1,3 +1,11 @@
+/** Props of every page and layout under app/[lang]. */
+export type LangProps = { params: Promise<{ lang: "en" | "it" }> };
+
+/** The address the visitor sees. While prerendering, English pages still carry the internal /en (next.config.ts). */
+export function publicPath(pathname: string) {
+  return pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+}
+
 /* Language of a page from its path: English by default, Italian under /it. */
 
 export function pageLang(pathname: string): "en" | "it" {

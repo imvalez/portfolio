@@ -323,7 +323,7 @@ function Gates({ matrices, colors }: { matrices: THREE.Matrix4[]; colors: THREE.
     <instancedMesh ref={mesh} args={[undefined, undefined, GATES.length]} frustumCulled={false}>
       {/* a ring with four segments is a square frame; the matrix stretches it to the screens' shape */}
       <ringGeometry args={[0.992, 1, 4, 1, Math.PI / 4]} />
-      <meshBasicMaterial ref={light} transparent opacity={0.4} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <meshBasicMaterial ref={light} transparent opacity={0.4} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </instancedMesh>
   );
 }
@@ -354,22 +354,22 @@ function EndRing({ extras }: { extras: boolean }) {
     <group ref={group}>
       <mesh>
         <ringGeometry args={[2.3, 2.42, RING_SEGMENTS]} />
-        <meshBasicMaterial color={ORANGE} />
+        <meshBasicMaterial color={ORANGE} toneMapped={false} />
       </mesh>
       {/* a hair in front, so the two never flicker */}
       <mesh ref={lit} position-z={0.01}>
         <ringGeometry args={[2.3, 2.42, RING_SEGMENTS, 1, Math.PI / 2]} />
-        <meshBasicMaterial />
+        <meshBasicMaterial toneMapped={false} />
       </mesh>
       {extras ? (
         <>
           <mesh ref={outer}>
             <ringGeometry args={[2.62, 2.65, 96, 1, 0, Math.PI * 1.3]} />
-            <meshBasicMaterial color={ORANGE} transparent opacity={0.6} />
+            <meshBasicMaterial color={ORANGE} transparent opacity={0.6} toneMapped={false} />
           </mesh>
           <mesh ref={inner}>
             <ringGeometry args={[2.08, 2.11, 96, 1, 0, Math.PI * 0.7]} />
-            <meshBasicMaterial color="#ffd0a3" transparent opacity={0.8} />
+            <meshBasicMaterial color="#ffd0a3" transparent opacity={0.8} toneMapped={false} />
           </mesh>
         </>
       ) : null}
@@ -415,7 +415,7 @@ function Screen({ src, accent, position, turn = 0, scale = 1, index }: ScreenPro
     <group ref={group} position={position} rotation-y={turn} scale={scale}>
       <mesh position={[0, 0, -0.02]}>
         <planeGeometry args={[SCREEN[0] + 0.12, SCREEN[1] + 0.12]} />
-        <meshBasicMaterial ref={frame} color={accent} transparent />
+        <meshBasicMaterial ref={frame} color={accent} transparent toneMapped={false} />
       </mesh>
       <mesh>
         <planeGeometry args={SCREEN} />

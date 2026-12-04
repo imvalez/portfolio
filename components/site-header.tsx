@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 import { SoundToggle } from "@/components/experience/sound-toggle";
-import { pageLang, otherLangPath } from "@/lib/lang-path";
+import { otherLangPath, pageLang, publicPath } from "@/lib/lang-path";
 
 const labels = {
   en: { home: "/", base: "", projects: "Projects", resume: "Résumé", contact: "Contact", write: "Write to me ↗", homeLabel: "Go to the home page", skip: "Skip to main content", nav: "Main navigation", mobileNav: "Mobile navigation", other: "IT" },
@@ -12,13 +11,9 @@ const labels = {
 };
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const pathname = publicPath(usePathname());
   const lang = pageLang(pathname);
   const t = labels[lang];
-  // shortcut: the server HTML says lang="en" everywhere; a right one needs a root layout per language
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
   const onHome = pathname === t.home;
   const contactHref = onHome ? "#contact-now" : `${t.home}#contact-now`;
   const switchLang = { href: otherLangPath(pathname), hrefLang: lang === "en" ? "it" : "en" };

@@ -49,3 +49,9 @@ test("i vecchi slug sotto /it raggiungono le pagine italiane", async () => {
     assert.equal(rule?.permanent, true);
   }
 });
+
+test("la home inglese è riscritta prima delle regole di Vercel sulle richieste del client", async () => {
+  // afterFiles gives a 404 on /?_rsc, and only on Vercel: next start does not reproduce it
+  const { beforeFiles } = await config.rewrites();
+  assert.ok(beforeFiles.some((rule) => rule.source === "/" && rule.destination === "/en"));
+});

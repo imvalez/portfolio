@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ArtifactErrorGate, supportsWebGL, useWebGLSupport } from "@/components/project-artifact-3d";
-import { emitFly, flyIsReady } from "@/lib/experience";
+import { OPENING, emitFly, flyIsReady, openingShare } from "@/lib/experience";
 import type { FlyScreen } from "@/components/flythrough/fly-scene";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -17,10 +17,17 @@ const readMotionPreference = () => window.matchMedia(motionQuery).matches;
 const serverMotionPreference = () => true;
 
 /* three.js arrives only through this dynamic import, never in the first load. */
-const FlyScene = dynamic(() => import("./fly-scene").then((m) => m.FlyScene), {
-  ssr: false,
-  loading: () => null,
-});
+const FlyScene = dynamic(
+  () =>
+    import("./fly-scene").then((m) => {
+      emitFly("fly:progress", { loaded: openingShare(OPENING.page + OPENING.code) });
+      return m.FlyScene;
+    }),
+  {
+    ssr: false,
+    loading: () => null,
+  },
+);
 
 /**
  * Decides between the 3D ride and the plain page. No WebGL, reduced motion or a
@@ -40,6 +47,7 @@ export function FlyStage({ screens }: { screens: FlyScreen[] }) {
 
   useEffect(() => {
     if (!on) return;
+    emitFly("fly:progress", { loaded: openingShare(OPENING.page) });
     const root = document.documentElement;
     root.dataset.fly = "3d";
     // the 3D layout is taller than the plain page: a direct link to a section must land on it again

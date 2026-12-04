@@ -53,18 +53,22 @@ test("una pagina con immagine propria la usa per Open Graph e Twitter", () => {
 
 test("le due home dichiarano URL, lingua e titolo della propria versione", async () => {
   const flythroughUrl = dataUrl(compile("../lib/flythrough.ts"));
-  for (const [file, url, locale] of [
-    ["../app/page.tsx", "https://valeriobottari.dev/", "en_GB"],
-    ["../app/it/page.tsx", "https://valeriobottari.dev/it", "it_IT"],
+  const i18nUrl = dataUrl(compile("../lib/i18n.ts").replaceAll(/"(@\/lib\/content|\.\/content)"/g, JSON.stringify(contentUrl)));
+  const source = ts
+    .transpileModule(readFileSync(new URL("../app/[lang]/page.tsx", import.meta.url), "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React },
+    })
+    .outputText.replace(/import .*(flythrough-page|json-ld)";/g, "")
+    .replace('"@/lib/flythrough"', JSON.stringify(flythroughUrl))
+    .replace('"@/lib/content"', JSON.stringify(contentUrl))
+    .replace('"@/lib/i18n"', JSON.stringify(i18nUrl))
+    .replace('"@/lib/page-metadata"', JSON.stringify(dataUrl(code)));
+  const { generateMetadata } = await import(dataUrl(source));
+  for (const [lang, url, locale] of [
+    ["en", "https://valeriobottari.dev/", "en_GB"],
+    ["it", "https://valeriobottari.dev/it", "it_IT"],
   ]) {
-    const source = ts
-      .transpileModule(readFileSync(new URL(file, import.meta.url), "utf8"), {
-        compilerOptions: { module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React },
-      })
-      .outputText.replace(/import .*flythrough-page";/, "")
-      .replace('"@/lib/flythrough"', JSON.stringify(flythroughUrl))
-      .replace('"@/lib/page-metadata"', JSON.stringify(dataUrl(code)));
-    const { metadata } = await import(dataUrl(source));
+    const metadata = await generateMetadata({ params: Promise.resolve({ lang }) });
     assert.equal(metadata.openGraph.url, url);
     assert.equal(metadata.alternates.canonical, url);
     assert.equal(metadata.openGraph.locale, locale);

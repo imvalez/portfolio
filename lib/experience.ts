@@ -2,8 +2,13 @@
    Events travel as CustomEvents on `document`; sticky state lives on <html> as data attributes:
    data-fly="3d" (3D on), data-fly-quality="high" | "low", data-fly-ready (loader may leave). */
 
+/** Parts of the opening, about their weight in the download (one file of the scene = 1).
+    The total is known up front, so the share never jumps back when a late request starts. */
+export const OPENING = { page: 2, code: 3, files: 12, frame: 1 };
+export const openingShare = (done: number) => done / (OPENING.page + OPENING.code + OPENING.files + OPENING.frame);
+
 export type FlyEvents = {
-  /** share of the 3D assets loaded, 0..1 */
+  /** share of the opening already done, 0..1 (OPENING) */
   "fly:progress": { loaded: number };
   /** first frame drawn with every asset, or 3D given up (no WebGL, reduced motion, error) */
   "fly:ready": null;

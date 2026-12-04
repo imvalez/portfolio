@@ -410,7 +410,7 @@ export function Companion({ accents, extras }: { accents: string[]; extras: bool
           {extras ? (
             <mesh rotation-x={-Math.PI / 2} position-y={0.03}>
               <ringGeometry args={[0.5, 0.56, 48]} />
-              <meshBasicMaterial color={ORANGE} transparent opacity={0.7} />
+              <meshBasicMaterial color={ORANGE} transparent opacity={0.7} toneMapped={false} />
             </mesh>
           ) : null}
         </Faded>

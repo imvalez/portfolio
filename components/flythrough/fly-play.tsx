@@ -533,7 +533,7 @@ export function Play({ rig, walls, accents, extras }: { rig: Rig; walls: number[
       <group ref={pitch}>
         <Faded box={GOAL_BOX} report="goal" position={GOAL_AT} rotation-y={GOAL.turn}>
           <mesh geometry={goal}>
-            <meshBasicMaterial ref={net} transparent opacity={0.9} />
+            <meshBasicMaterial ref={net} transparent opacity={0.9} toneMapped={false} />
           </mesh>
         </Faded>
       </group>
@@ -541,22 +541,22 @@ export function Play({ rig, walls, accents, extras }: { rig: Rig; walls: number[
         <Faded box={STAMP_BOX} report="stamp">
           <mesh>
             <ringGeometry args={[0.24, 0.28, 40]} />
-            <meshBasicMaterial color={ORANGE} transparent />
+            <meshBasicMaterial color={ORANGE} transparent toneMapped={false} />
           </mesh>
           {/* the check: a short stroke and a long one */}
           <mesh position={[-0.075, -0.04, 0]} rotation-z={-Math.PI / 4}>
             <planeGeometry args={[0.04, 0.13]} />
-            <meshBasicMaterial color={ORANGE} transparent />
+            <meshBasicMaterial color={ORANGE} transparent toneMapped={false} />
           </mesh>
           <mesh position={[0.035, 0, 0]} rotation-z={Math.PI / 4}>
             <planeGeometry args={[0.04, 0.24]} />
-            <meshBasicMaterial color={ORANGE} transparent />
+            <meshBasicMaterial color={ORANGE} transparent toneMapped={false} />
           </mesh>
         </Faded>
       </group>
       <mesh ref={wave} visible={false} renderOrder={12}>
         <ringGeometry args={[0.9, 1, 48]} />
-        <meshBasicMaterial color={ORANGE} transparent depthTest={false} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial color={ORANGE} transparent depthTest={false} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
     </>
   );

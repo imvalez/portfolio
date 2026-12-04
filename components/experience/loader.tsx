@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { flyIsReady, onFly } from "@/lib/experience";
 
 const MIN_VISIBLE_MS = 900;
-const COUNT_FRAMES = 36; // 0 to 100% takes about 0.6 s
+const COUNT_FRAMES = 28; // once all is ready, 0 to 100% takes under 0.5 s
+const LOADING_FRAMES = 90; // before that it goes slower, so the steps of the download join up
 const FULL_MS = 450; // the closed ring lights up before opening
 const EXIT_MS = 850; // same as the iris transition in experience.css
 const LIMIT_MS = 6000;
@@ -81,12 +82,12 @@ export function Loader({ lang }: { lang: "en" | "it" }) {
     };
     leaveRef.current = leave;
 
-    // the counter runs up to the real share: on a fast connection every asset lands in one frame
+    // the counter runs up to the real share and never past it
     let target = 0;
     let shown = 0;
     let frame = 0;
     const count = () => {
-      shown = Math.min(target, shown + 1 / COUNT_FRAMES);
+      shown = Math.min(target, shown + 1 / (target < 1 ? LOADING_FRAMES : COUNT_FRAMES));
       setLoaded(shown);
       frame = shown < target ? requestAnimationFrame(count) : 0;
     };

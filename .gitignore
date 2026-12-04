@@ -45,3 +45,7 @@ next-env.d.ts
 
 # v4 preview videos: too heavy for git, kept locally
 /docs/v4/anteprima/*.webm
+
+# v4 screenshots (55 MB): kept locally and in the history up to 4abd36d
+/docs/v4/**/*.png
+/docs/v4/**/*.jpg
